@@ -125,4 +125,23 @@ export const smartFields: Record<string, string> = {
   category: 'commerce.department',
   tag: 'lorem.word',
   tags: 'lorem.words',
+
+  // Additional number fields to catch common patterns
+  count: 'number.int({min:0, max:1000})',
+  total: 'number.int({min:1, max:10000})',
+  sum: 'number.float({min:1, max:100000, precision:0.01})',
+  value: 'number.int({min:1, max:1000})',
+  number: 'number.int({min:1, max:1000})',
+  num: 'number.int({min:1, max:1000})',
+  size: 'number.int({min:1, max:1000})',
+  length: 'number.int({min:1, max:1000})',
+  width: 'number.int({min:1, max:1000})',
+  height: 'number.int({min:1, max:1000})',
+  weight: 'number.float({min:0.1, max:1000, precision:0.01})',
+  duration: 'number.int({min:1, max:3600})',
+  timeout: 'number.int({min:1000, max:60000})',
+  delay: 'number.int({min:100, max:5000})',
+  interval: 'number.int({min:1000, max:86400000})',
+  percentage: 'number.int({min:0, max:100})',
+  percent: 'number.int({min:0, max:100})',
 };

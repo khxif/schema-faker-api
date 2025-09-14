@@ -7,7 +7,6 @@ import { rateLimit } from './lib/rate-limiter.js';
 import { appRouter } from './routes/app-route.js';
 
 jsf.extend('faker', () => faker);
-jsf.format('age', () => faker.number.int({ min: 0, max: 119 }));
 
 jsf.option({
   alwaysFakeOptionals: true,
