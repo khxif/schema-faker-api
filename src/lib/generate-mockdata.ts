@@ -1,4 +1,4 @@
-import jsf, { type Schema } from 'json-schema-faker';
+import { JSONSchemaFaker as jsf, type Schema } from 'json-schema-faker';
 
 export async function generateMockData(jsonSchema: JSONSchema) {
   const mockData: Record<string, Record<string, unknown>[]> = {};
@@ -29,21 +29,25 @@ export async function generateMockData(jsonSchema: JSONSchema) {
         const refModel = fieldDef['x-ref'];
         if (!mockData[refModel]) continue;
 
-        modelData.forEach((item) => {
+        modelData.forEach(item => {
           const refItem = mockData[refModel][Math.floor(Math.random() * mockData[refModel].length)];
           item[fieldName] = refItem._id;
         });
       }
 
-      if (fieldDef.type === 'array' && fieldDef.items && (fieldDef.items as ExtendedJSONSchema)['x-ref']) {
+      if (
+        fieldDef.type === 'array' &&
+        fieldDef.items &&
+        (fieldDef.items as ExtendedJSONSchema)['x-ref']
+      ) {
         const refModel = (fieldDef.items as ExtendedJSONSchema)['x-ref'];
 
-        modelData.forEach((item) => {
+        modelData.forEach(item => {
           const refItems = mockData[refModel];
           item[fieldName] = [
             refItems[Math.floor(Math.random() * refItems.length)]._id,
             refItems[Math.floor(Math.random() * refItems.length)]._id,
-          ]; 
+          ];
         });
       }
     }

@@ -1,7 +1,7 @@
 import { faker } from '@faker-js/faker';
 import { serve } from '@hono/node-server';
 import { Hono } from 'hono';
-import jsf from 'json-schema-faker';
+import { JSONSchemaFaker as jsf} from "json-schema-faker";
 import { rateLimit } from './lib/rate-limiter.js';
 import { appRouter } from './routes/app-route.js';
 import { cors } from 'hono/cors';
