@@ -7,8 +7,17 @@
     "start": "node dist/index.js"
   },
   "dependencies": {
+    "@faker-js/faker": "^10.0.0",
     "@hono/node-server": "^1.19.0",
-    "hono": "^4.9.6"
+    "@mrleebo/prisma-ast": "^0.13.0",
+    "hono": "^4.9.6",
+    "hono-rate-limiter": "^0.4.2",
+    "json-schema": "^0.4.0",
+    "json-schema-faker": "^0.5.9",
+    "mongoose": "^8.18.1",
+    "mongoose-schema-jsonschema": "^3.0.2",
+    "string-similarity-js": "^2.1.4",
+    "zod": "^4.1.8"
   },
   "devDependencies": {
     "@types/node": "^20.11.17",
