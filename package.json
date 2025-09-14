@@ -12,7 +12,6 @@
     "@mrleebo/prisma-ast": "^0.13.0",
     "hono": "^4.9.6",
     "hono-rate-limiter": "^0.4.2",
-    "json-schema": "^0.4.0",
     "json-schema-faker": "^0.5.9",
     "mongoose": "^8.18.1",
     "mongoose-schema-jsonschema": "^3.0.2",
@@ -20,6 +19,7 @@
     "zod": "^4.1.8"
   },
   "devDependencies": {
+    "@types/json-schema": "^7.0.15",
     "@types/node": "^20.11.17",
     "tsx": "^4.7.1",
     "typescript": "^5.8.3"
