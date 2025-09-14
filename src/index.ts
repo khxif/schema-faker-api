@@ -19,7 +19,14 @@ jsf.option({
 
 const app = new Hono().basePath('/api');
 
-app.use('*', cors({ origin: '*' }));
+app.use(
+  '*',
+  cors({
+    origin: origin => {
+      return origin.endsWith('.localhost:3000') ? origin : 'http://localhost:3000';
+    },
+  }),
+);
 app.use('*', rateLimit);
 
 app.get('/', c => c.json({ message: 'Hello from Hono!' }));
