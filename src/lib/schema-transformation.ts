@@ -23,6 +23,7 @@ export const generateMongooseJsonSchema = (schema: Record<string, unknown>) => {
         definition.minimum === undefined
       ) {
         definition.minimum = 0;
+        definition.type = 'integer';
       }
 
       if (
