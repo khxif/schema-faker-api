@@ -34,12 +34,4 @@ app.get('/', c => c.json({ message: 'Hello from Hono!' }));
 
 app.route('/mock-data', appRouter);
 
-serve(
-  {
-    fetch: app.fetch,
-    port: 8888,
-  },
-  info => {
-    console.log(`Server is running on http://localhost:${info.port}`);
-  },
-);
+export default app;
