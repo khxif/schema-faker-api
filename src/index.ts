@@ -20,11 +20,26 @@ jsf.option({
 
 const app = new Hono().basePath('/api');
 
-app.use('*', cors());
+app.use(
+  '*',
+  cors({
+    origin: 'http://localhost:3000',
+    allowMethods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+    allowHeaders: ['Content-Type', 'Authorization'],
+  }),
+);
 app.use('*', rateLimit);
 
 app.get('/', c => c.json({ message: 'Hello from Hono!' }));
 
 app.route('/mock-data', appRouter);
 
-export default app;
+serve(
+  {
+    fetch: app.fetch,
+    port: 8888,
+  },
+  info => {
+    console.log(`Server is running on http://localhost:${info.port}`);
+  },
+);
