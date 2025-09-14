@@ -1,5 +1,4 @@
 import { faker } from '@faker-js/faker';
-import { serve } from '@hono/node-server';
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { JSONSchemaFaker as jsf } from 'json-schema-faker';
@@ -20,26 +19,21 @@ jsf.option({
 
 const app = new Hono().basePath('/api');
 
-app.use(
-  '*',
-  cors({
-    origin: 'http://localhost:3000',
-    allowMethods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-    allowHeaders: ['Content-Type', 'Authorization'],
-  }),
-);
+app.use('*', cors({ origin: '*' }));
 app.use('*', rateLimit);
 
 app.get('/', c => c.json({ message: 'Hello from Hono!' }));
 
 app.route('/mock-data', appRouter);
 
-serve(
-  {
-    fetch: app.fetch,
-    port: 8888,
-  },
-  info => {
-    console.log(`Server is running on http://localhost:${info.port}`);
-  },
-);
+// serve(
+//   {
+//     fetch: app.fetch,
+//     port: 8888,
+//   },
+//   info => {
+//     console.log(`Server is running on http://localhost:${info.port}`);
+//   },
+// );
+
+export default app;
