@@ -18,13 +18,13 @@ export const generateMongooseJsonSchema = (schema: Record<string, unknown>) => {
     for (const [key, def] of Object.entries(modelJsonSchema.properties)) {
       const definition = def as ExtendedJSONSchema;
 
-      if (
-        (definition.type === 'number' || definition.type === 'integer') &&
-        definition.minimum === undefined
-      ) {
-        definition.minimum = 0;
-        definition.type = 'integer';
-      }
+      // if (
+      //   (definition.type === 'number' || definition.type === 'integer') &&
+      //   definition.minimum === undefined
+      // ) {
+      //   definition.minimum = 0;
+      //   definition.type = 'integer';
+      // }
 
       if (
         definition &&
