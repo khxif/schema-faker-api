@@ -1,4 +1,3 @@
-
 import { getSchema } from '@mrleebo/prisma-ast';
 import type { Context } from 'hono';
 import mongoose from 'mongoose';
@@ -13,6 +12,8 @@ jsonSchema(mongoose);
 
 export async function generateMongooseMockData(c: Context) {
   try {
+    if (c.req.method === 'OPTIONS') return c.text('');
+
     const { schema } = await c.req.json();
     if (!schema) return c.json({ message: 'Missing Schema' });
 
