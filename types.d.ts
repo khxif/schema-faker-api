@@ -45,9 +45,14 @@ interface JSONSchemaDefinition {
 }
 
 type JSONSchemaProperty =
-  | { type: 'string' | 'number' | 'boolean' | 'object'; format?: string; faker?: string }
-  | { type: 'array'; items: { $ref: string }; faker?: string }
-  | { $ref: string; faker?: string };
+  | {
+      type: 'string' | 'number' | 'boolean' | 'object';
+      format?: string;
+      faker?: string;
+      [key: string]: any;
+    }
+  | { type: 'array'; items: { $ref: string }; faker?: string; [key: string]: any }
+  | { $ref: string; faker?: string; [key: string]: any };
 
 type ExtendedJSONSchema = JSONSchema7 & {
   ['x-ref']?: string;

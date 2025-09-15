@@ -56,6 +56,35 @@ export function prismaToJsonSchema(schema: PrismaASTSchema) {
       }
 
       if (bestKey && bestScore > 0.6) newProperty.faker = smartFields[bestKey];
+
+      // const attrs =
+      //   property.attributes?.map(attr => ({
+      //     name: attr.name,
+      //     args: attr.args?.map(arg => arg.value),
+      //   })) || [];
+
+      // newProperty['x-prisma-attributes'] = attrs;
+
+      // if (attrs.some(a => a.name === 'id')) {
+      //   newProperty['x-prisma-id'] = true;
+      // }
+      // if (attrs.some(a => a.name === 'unique')) {
+      //   newProperty['x-prisma-unique'] = true;
+      // }
+      // const defaultAttr = attrs.find(a => a.name === 'default');
+      // if (defaultAttr) {
+      //   newProperty['x-prisma-default'] = defaultAttr.args?.[0];
+      // }
+
+      // const relationAttr = attrs.find(a => a.name === 'relation');
+      // if (relationAttr) {
+      //   newProperty['x-prisma-relation'] = {
+      //     model: relationAttr.args?.[0],
+      //     fields: relationAttr.args?.[1],
+      //     references: relationAttr.args?.[2],
+      //   };
+      // }
+
       jsonSchema.definitions[model.name].properties[property.name] = newProperty;
     });
   });

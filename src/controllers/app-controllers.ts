@@ -1,12 +1,13 @@
 import { getSchema } from '@mrleebo/prisma-ast';
 import type { Context } from 'hono';
+import { type Schema, JSONSchemaFaker as jsf } from 'json-schema-faker';
 import mongoose from 'mongoose';
 import jsonSchema from 'mongoose-schema-jsonschema';
-import { generateMongooseJsonSchema } from '../lib/schema-transformation.js';
 import { generateMockData } from '../lib/generate-mockdata.js';
 import { prismaToJsonSchema } from '../lib/prisma-to-jsonschema.js';
-import { mongoUriSchema } from '../zod-schema.js';
+import { generateMongooseJsonSchema } from '../lib/schema-transformation.js';
 import { validateMongoUri } from '../lib/validate-mongo-uri.js';
+import { mongoUriSchema } from '../zod-schema.js';
 
 jsonSchema(mongoose);
 
@@ -38,7 +39,22 @@ export async function generatePrismaMockData(c: Context) {
     const astSchema = getSchema(schema);
     const jsonSchema = prismaToJsonSchema(astSchema);
 
-    const mockData = await generateMockData(jsonSchema);
+    const mockData: Record<string, Record<string, unknown>[]> = {};
+
+    for (const key of Object.keys(jsonSchema.definitions)) {
+      const arraySchema: Schema = {
+        type: 'array',
+        minItems: 5,
+        maxItems: 10,
+        items: { $ref: `#/definitions/${key}` },
+        definitions: jsonSchema.definitions,
+      };
+
+      const data = await jsf.generate(arraySchema as Schema);
+
+      mockData[key] = data;
+    }
+
     return c.json({
       astSchema,
       jsonSchema,
