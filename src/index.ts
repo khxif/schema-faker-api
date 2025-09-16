@@ -5,8 +5,12 @@ import { cors } from 'hono/cors';
 import { JSONSchemaFaker as jsf } from 'json-schema-faker';
 import { rateLimit } from './lib/rate-limiter.js';
 import { appRouter } from './routes/app-route.js';
+import mongoose from 'mongoose';
 
 jsf.extend('faker', () => faker);
+// jsf.extend('custom', () => ({
+//   objectId: () => new mongoose.Types.ObjectId(),
+// }));
 
 jsf.option({
   alwaysFakeOptionals: true,

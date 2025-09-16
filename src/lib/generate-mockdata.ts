@@ -1,9 +1,17 @@
 import { JSONSchemaFaker as jsf, type Schema } from 'json-schema-faker';
+import mongoose from 'mongoose';
 
 export async function generateMockData(jsonSchema: JSONSchema) {
   const mockData: Record<string, Record<string, unknown>[]> = {};
 
   for (const key of Object.keys(jsonSchema.definitions)) {
+    const def = jsonSchema.definitions[key];
+
+    // remove _id from schema so jsf doesn't generate a conflicting one
+    if (def?.properties && def.properties['_id']) {
+      delete def.properties['_id'];
+    }
+
     const arraySchema: Schema = {
       type: 'array',
       minItems: 5,
@@ -15,7 +23,10 @@ export async function generateMockData(jsonSchema: JSONSchema) {
     const data = await jsf.generate(arraySchema as Schema);
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    mockData[key] = data.map((item: any) => ({ ...item, _id: item._id || crypto.randomUUID() }));
+    mockData[key] = data.map((item: any) => ({
+      _id: new mongoose.Types.ObjectId(),
+      ...item,
+    }));
   }
 
   for (const modelName of Object.keys(jsonSchema.definitions)) {

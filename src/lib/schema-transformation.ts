@@ -26,6 +26,7 @@ export const generateMongooseJsonSchema = (schema: Record<string, unknown>) => {
       //   definition.type = 'integer';
       // }
 
+  
       if (
         definition &&
         typeof definition === 'object' &&

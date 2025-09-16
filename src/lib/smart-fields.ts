@@ -101,6 +101,7 @@ export const smartFields: Record<string, string> = {
   comment: 'lorem.sentence',
 
   // 🆔 IDs / codes
+  // _id:"custom.objectId",
   id: 'string.uuid',
   uuid: 'string.uuid',
   slug: 'lorem.slug',
