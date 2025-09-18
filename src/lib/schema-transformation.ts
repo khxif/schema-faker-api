@@ -25,7 +25,11 @@ export const generateMongooseJsonSchema = (schema: Record<string, unknown>) => {
       //   definition.minimum = 0;
       //   definition.type = 'integer';
       // }
-
+      if(definition.type === 'string' && definition.format === 'date-time' && definition.default=='now'){
+        definition.default = undefined;
+        definition.faker = 'date.recent';
+        
+      } 
   
       if (
         definition &&
