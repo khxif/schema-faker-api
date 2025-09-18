@@ -40,7 +40,9 @@ export async function generatePrismaMockData(c: Context) {
     const jsonSchema = prismaToJsonSchema(astSchema);
 
     const mockData: Record<string, Record<string, unknown>[]> = {};
+    const idCounters: Record<string, number> = {};
 
+    // Step 1: Generate base mock data for all models
     for (const key of Object.keys(jsonSchema.definitions)) {
       const arraySchema: Schema = {
         type: 'array',
@@ -49,10 +51,53 @@ export async function generatePrismaMockData(c: Context) {
         items: { $ref: `#/definitions/${key}` },
         definitions: jsonSchema.definitions,
       };
-
       const data = await jsf.generate(arraySchema as Schema);
-
       mockData[key] = data;
+      idCounters[key] = 1;
+    }
+
+    // Step 2: Assign IDs and deterministic relations
+    for (const [modelName, records] of Object.entries(mockData)) {
+      const modelSchema = jsonSchema.definitions[modelName];
+      const modelFields = Object.entries(modelSchema.properties || {});
+
+      for (let i = 0; i < records.length; i++) {
+        const record = records[i];
+
+        for (const [fieldName, fieldSchema] of modelFields) {
+          const field: any = fieldSchema;
+
+          // Auto-increment IDs
+          if (field['x-prisma-id'] && field['x-prisma-default']?.name === 'autoincrement') {
+            record[fieldName] = i + 1;
+          }
+
+          // Relations
+          if (field['x-prisma-relation']) {
+            const relation = field['x-prisma-relation'] as {
+              model: string;
+              fields: string[];
+              references: string[];
+            };
+
+            const relatedRecords = mockData[relation.model];
+            if (!relatedRecords || !relatedRecords.length) continue;
+
+            // Assign deterministically (wrap around if needed)
+            const relatedRecord = relatedRecords[i % relatedRecords.length];
+            for (let j = 0; j < relation.fields.length; j++) {
+              record[relation.fields[j]] = relatedRecord[relation.references[j]];
+            }
+          }
+        }
+      }
+    }
+
+    // Step 3: Populate reverse relations (e.g., User.posts)
+    if (mockData.User && mockData.Post) {
+      for (const user of mockData.User) {
+        user.posts = mockData.Post.filter(p => p.authorId === user.id);
+      }
     }
 
     return c.json({
@@ -65,6 +110,7 @@ export async function generatePrismaMockData(c: Context) {
     return c.json({ message: 'Failed to generate mock data' }, 500);
   }
 }
+
 
 export async function seedMongooseMockData(c: Context) {
   try {
