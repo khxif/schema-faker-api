@@ -39,78 +39,47 @@ export async function generatePrismaMockData(c: Context) {
     const astSchema = getSchema(schema);
     const jsonSchema = prismaToJsonSchema(astSchema);
 
-    const mockData: Record<string, Record<string, unknown>[]> = {};
-    const idCounters: Record<string, number> = {};
+    const mockData: Record<string, Record<string, any>[]> = {};
 
-    // Step 1: Generate base mock data for all models
-    for (const key of Object.keys(jsonSchema.definitions)) {
+    for (const [modelName, modelDef] of Object.entries(jsonSchema.definitions)) {
       const arraySchema: Schema = {
         type: 'array',
         minItems: 5,
         maxItems: 10,
-        items: { $ref: `#/definitions/${key}` },
+        items: { $ref: `#/definitions/${modelName}` },
         definitions: jsonSchema.definitions,
       };
       const data = await jsf.generate(arraySchema as Schema);
-      mockData[key] = data;
-      idCounters[key] = 1;
-    }
+      mockData[modelName] = data;
+      let autoincrementCounter = 1;
 
-    // Step 2: Assign IDs and deterministic relations
-    for (const [modelName, records] of Object.entries(mockData)) {
-      const modelSchema = jsonSchema.definitions[modelName];
-      const modelFields = Object.entries(modelSchema.properties || {});
+      const processedData = data?.map((record: Record<string, any>) => {
+        const processedRecord = { ...record };
 
-      for (let i = 0; i < records.length; i++) {
-        const record = records[i];
+        for (const [fieldName, fieldDef] of Object.entries(modelDef.properties)) {
+          const def = fieldDef as Record<string, any>;
 
-        for (const [fieldName, fieldSchema] of modelFields) {
-          const field: any = fieldSchema;
+          const hasAutoIncrement = def['x-prisma-default']?.name === 'autoincrement';
+          const isIdField = def['x-prisma-id'] === true;
 
-          // Auto-increment IDs
-          if (field['x-prisma-id'] && field['x-prisma-default']?.name === 'autoincrement') {
-            record[fieldName] = i + 1;
-          }
-
-          // Relations
-          if (field['x-prisma-relation']) {
-            const relation = field['x-prisma-relation'] as {
-              model: string;
-              fields: string[];
-              references: string[];
-            };
-
-            const relatedRecords = mockData[relation.model];
-            if (!relatedRecords || !relatedRecords.length) continue;
-
-            // Assign deterministically (wrap around if needed)
-            const relatedRecord = relatedRecords[i % relatedRecords.length];
-            for (let j = 0; j < relation.fields.length; j++) {
-              record[relation.fields[j]] = relatedRecord[relation.references[j]];
-            }
-          }
+          if (hasAutoIncrement && isIdField) processedRecord[fieldName] = autoincrementCounter++;
         }
-      }
-    }
 
-    // Step 3: Populate reverse relations (e.g., User.posts)
-    if (mockData.User && mockData.Post) {
-      for (const user of mockData.User) {
-        user.posts = mockData.Post.filter(p => p.authorId === user.id);
-      }
+        return processedRecord;
+      });
+      mockData[modelName] = processedData;
     }
 
     return c.json({
       astSchema,
       jsonSchema,
-      mockData,
+      mockData: cleanGeneratedData(mockData),
     });
   } catch (error) {
     console.log(error);
     return c.json({ message: 'Failed to generate mock data' }, 500);
   }
 }
-
 
 export async function seedMongooseMockData(c: Context) {
   try {
@@ -146,4 +115,24 @@ export async function seedMongooseMockData(c: Context) {
     console.log(error);
     return c.json({ message: 'Failed to generate mock data' }, 500);
   }
+}
+
+function cleanGeneratedData(
+  data: Record<string, Record<string, any>>[] | Record<string, Record<string, any>>,
+): any {
+  if (Array.isArray(data)) return data.map(cleanGeneratedData);
+
+  if (data && typeof data === 'object') {
+    const cleaned: Record<string, Record<string, any>> = {};
+
+    for (const [key, value] of Object.entries(data)) {
+      // Skip all x-prisma-* properties and relation metadata
+      if (!key.startsWith('x-prisma-') && key !== 'x-relation')
+        cleaned[key] = cleanGeneratedData(value);
+    }
+
+    return cleaned;
+  }
+
+  return data;
 }
