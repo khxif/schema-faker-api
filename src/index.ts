@@ -5,12 +5,10 @@ import { cors } from 'hono/cors';
 import { JSONSchemaFaker as jsf } from 'json-schema-faker';
 import { rateLimit } from './lib/rate-limiter.js';
 import { appRouter } from './routes/app-route.js';
-import mongoose from 'mongoose';
+import { authRouter } from './routes/auth-route.js';
+import { config } from './config/config.js';
 
 jsf.extend('faker', () => faker);
-// jsf.extend('custom', () => ({
-//   objectId: () => new mongoose.Types.ObjectId(),
-// }));
 
 jsf.option({
   alwaysFakeOptionals: true,
@@ -29,11 +27,12 @@ app.use('*', rateLimit);
 app.get('/', c => c.json({ message: 'Hello from Hono!' }));
 
 app.route('/mock-data', appRouter);
+app.route('/auth', authRouter);
 
 serve(
   {
     fetch: app.fetch,
-    port: 8888,
+    port: config.port,
   },
   info => {
     console.log(`Server is running on http://localhost:${info.port}`);
