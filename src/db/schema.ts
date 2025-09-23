@@ -10,4 +10,5 @@ export const usersTable = pgTable('users', {
   lastSignedIn: timestamp().notNull(),
   role: roleEnum('role').default('user'),
   authProviderId: varchar({ length: 255 }).notNull().unique(),
+  endpointsLeft: integer().default(5).notNull(),
 });
