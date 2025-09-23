@@ -9,10 +9,10 @@ export async function verifyToken(c: Context, next: Next) {
 
     const token = header.split(' ')[1];
 
-    const decoded = jwt.verify(token, config.jwtSecret);
-    if (!decoded || !(decoded as JwtPayload).id) return c.json({ message: 'Invalid JWT' }, 401);
+    const decoded = jwt.verify(token, config.jwtSecret) as JwtPayload
+    if (!decoded || !decoded.id) return c.json({ message: 'Invalid JWT' }, 401);
 
-    c.set('userId', (decoded as JwtPayload).id);
+    c.set('userId', decoded.id);
 
     await next();
   } catch (error) {

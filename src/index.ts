@@ -3,10 +3,10 @@ import { serve } from '@hono/node-server';
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { JSONSchemaFaker as jsf } from 'json-schema-faker';
-import { rateLimit } from './lib/rate-limiter.js';
-import { appRouter } from './routes/app-route.js';
-import { authRouter } from './routes/auth-route.js';
 import { config } from './config/config.js';
+import { rateLimit } from './lib/rate-limiter.js';
+import { authRouter } from './routes/auth-route.js';
+import { mockDataRouter } from './routes/mock-data-route.js';
 
 jsf.extend('faker', () => faker);
 
@@ -26,7 +26,7 @@ app.use('*', rateLimit);
 
 app.get('/', c => c.json({ message: 'Hello from Hono!' }));
 
-app.route('/mock-data', appRouter);
+app.route('/mock-data', mockDataRouter);
 app.route('/auth', authRouter);
 
 serve(
