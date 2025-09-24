@@ -6,6 +6,7 @@ import { JSONSchemaFaker as jsf } from 'json-schema-faker';
 import { config } from './config/config.js';
 import { rateLimit } from './lib/rate-limiter.js';
 import { authRouter } from './routes/auth-route.js';
+import { mockAPIRoutes } from './routes/mock-api.js';
 import { mockDataRouter } from './routes/mock-data-route.js';
 
 jsf.extend('faker', () => faker);
@@ -26,8 +27,9 @@ app.use('*', rateLimit);
 
 app.get('/', c => c.json({ message: 'Hello from Hono!' }));
 
-app.route('/mock-data', mockDataRouter);
 app.route('/auth', authRouter);
+app.route('/mock-api', mockAPIRoutes);
+app.route('/mock-data', mockDataRouter);
 
 serve(
   {
