@@ -1,7 +1,10 @@
 import type { Context } from 'hono';
 import { db } from '../db/index.js';
-import { mockApiTable } from '../db/schema.js';
-import { eq } from 'drizzle-orm';
+import { mockApiTable, usersTable } from '../db/schema.js';
+import { and, eq } from 'drizzle-orm';
+import { JSONSchemaFaker as jsf, type Schema } from 'json-schema-faker';
+import { smartFields } from '../lib/smart-fields.js';
+import { normalizeKey } from '../lib/utils.js';
 
 export const getMockAPIs = async (c: Context) => {
   try {
@@ -39,6 +42,11 @@ export async function createMockAPI(c: Context) {
       schemaType,
     });
 
+    await db
+      .update(usersTable)
+      .set({ endpointsLeft: user.endpointsLeft - 1 })
+      .where(eq(usersTable.id, user.id));
+
     return c.json({ message: 'Mock API created successfully' }, 201);
   } catch (error) {
     console.log(error);
@@ -69,9 +77,69 @@ export async function deleteMockAPI(c: Context) {
 
     await db.delete(mockApiTable).where(eq(mockApiTable.id, apiId));
 
+    await db
+      .update(usersTable)
+      .set({ endpointsLeft: user.endpointsLeft + 1 })
+      .where(eq(usersTable.id, user.id));
+
     return c.json({ message: 'Mock API deleted successfully' }, 200);
   } catch (error) {
     console.log(error);
     return c.json({ message: (error as Error).message || 'Failed to delete mock API' }, 500);
+  }
+}
+
+export async function getAPIEndpoint(c: Context) {
+  try {
+    const userId = c.req.param('userId');
+    const path = c.req.param('path');
+    if (!userId || !path) return c.json({ message: 'Missing Entries.' }, 400);
+    if (isNaN(Number(userId))) return c.json({ message: 'Invalid User Id.' }, 400);
+
+    const [isExistingUser] = await db
+      .select()
+      .from(usersTable)
+      .where(eq(usersTable.id, Number(userId)))
+      .limit(1);
+    if (!isExistingUser) return c.json({ message: 'User not found' }, 404);
+
+    const [existingEndpoint] = await db
+      .select()
+      .from(mockApiTable)
+      .where(and(eq(mockApiTable.userId, Number(userId)), eq(mockApiTable.path, `/${path}`)))
+      .limit(1);
+    if (!existingEndpoint) return c.json({ message: 'API Endpoint not found' }, 404);
+
+    const schema = JSON.parse(existingEndpoint.schema);
+
+    if (existingEndpoint.schemaType === 'json') {
+      for (const [key, def] of Object.entries(schema))
+        if (smartFields[normalizeKey(key)])
+          (def as JSONSchemaProperty).faker = smartFields[normalizeKey(key)];
+
+      const arraySchema: Schema = {
+        type: 'array',
+        minItems: 5,
+        maxItems: 10,
+        items: {
+          type: 'object',
+          properties: schema,
+          additionalProperties: false,
+        },
+      };
+
+      const mockData = await jsf.generate(arraySchema);
+
+      return c.json({
+        message: `API Endpoint for user ${userId} and path ${path}`,
+        schema,
+        mockData,
+      });
+    }
+
+    return c.json({ message: `API Endpoint for user ${userId} and path ${path}`, schema });
+  } catch (error) {
+    console.log(error);
+    return c.json({ message: (error as Error).message || 'Failed to fetch API endpoint' }, 500);
   }
 }

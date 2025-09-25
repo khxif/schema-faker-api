@@ -25,3 +25,14 @@ export const mockApiTable = pgTable('mock_api', {
   createdAt: timestamp().defaultNow().notNull(),
   updatedAt: timestamp().defaultNow().notNull(),
 });
+
+export const apiKeyTable = pgTable('api_keys', {
+  id: integer().primaryKey().generatedAlwaysAsIdentity(),
+  userId: integer()
+    .notNull()
+    .references(() => usersTable.id, { onDelete: 'cascade' }),
+  name: varchar({ length: 255 }).notNull(),
+  key: varchar({ length: 255 }).notNull().unique(),
+  createdAt: timestamp().defaultNow().notNull(),
+  updatedAt: timestamp().defaultNow().notNull(),
+});

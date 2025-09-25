@@ -5,6 +5,7 @@ import { cors } from 'hono/cors';
 import { JSONSchemaFaker as jsf } from 'json-schema-faker';
 import { config } from './config/config.js';
 import { rateLimit } from './lib/rate-limiter.js';
+import { apiKeyRouter } from './routes/api-key.js';
 import { authRouter } from './routes/auth-route.js';
 import { mockAPIRoutes } from './routes/mock-api.js';
 import { mockDataRouter } from './routes/mock-data-route.js';
@@ -28,6 +29,7 @@ app.use('*', rateLimit);
 app.get('/', c => c.json({ message: 'Hello from Hono!' }));
 
 app.route('/auth', authRouter);
+app.route('/api-key', apiKeyRouter);
 app.route('/mock-api', mockAPIRoutes);
 app.route('/mock-data', mockDataRouter);
 
