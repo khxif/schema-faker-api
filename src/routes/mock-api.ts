@@ -8,10 +8,10 @@ import {
 import { verifyToken } from '../middlewares/verify-token.js';
 import { verifyUser } from '../middlewares/verify-user.js';
 
-export const mockAPIRoutes = new Hono();
+export const mockAPIRouter = new Hono();
 
-mockAPIRoutes.get('/', verifyToken, verifyUser, getMockAPIs);
-mockAPIRoutes.post('/', verifyToken, verifyUser, createMockAPI);
-mockAPIRoutes.delete('/:id', verifyToken, verifyUser, deleteMockAPI);
+mockAPIRouter.get('/', verifyToken, verifyUser, getMockAPIs);
+mockAPIRouter.post('/', verifyToken, verifyUser, createMockAPI);
+mockAPIRouter.delete('/:id', verifyToken, verifyUser, deleteMockAPI);
 
-mockAPIRoutes.get('/:userId/:path{.*}', getAPIEndpoint);
+mockAPIRouter.get('/:userId/:path{.*}', getAPIEndpoint);
