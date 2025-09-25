@@ -65,7 +65,10 @@ export async function googleLogin(c: Context) {
 
     return c.json({ user, token: jwtToken });
   } catch (error) {
-    return c.json({ message: 'Failed to authenticate with Google' }, 500);
+    return c.json(
+      { message: (error as Error).message || 'Failed to authenticate with Google' },
+      500,
+    );
   }
 }
 
@@ -77,7 +80,7 @@ export async function getAuthMe(c: Context) {
     const [user] = await db.select().from(usersTable).where(eq(usersTable.id, userId)).limit(1);
     if (!user) return c.json({ message: 'User not found' }, 404);
 
-    return c.json({ user });
+    return c.json({ data:user });
   } catch (error) {
     return c.json({ message: (error as Error).message || 'Failed to retrieve user' }, 500);
   }

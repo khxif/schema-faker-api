@@ -29,7 +29,7 @@ app.use('*', rateLimit);
 app.get('/', c => c.json({ message: 'Hello from Hono!' }));
 
 app.route('/auth', authRouter);
-app.route('/api-key', apiKeyRouter);
+app.route('/api-keys', apiKeyRouter);
 app.route('/mock-api', mockAPIRoutes);
 app.route('/mock-data', mockDataRouter);
 

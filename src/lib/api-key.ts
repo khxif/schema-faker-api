@@ -1,11 +1,17 @@
-import crypto from 'crypto';
 import argon2 from 'argon2';
+import crypto from 'crypto';
 
-export function generateApiKey(
-  prefix?: string,
-  format: 'hex' | 'base64' = 'hex',
-  length: number = 32,
-): string {
+interface GenerateApiKeyOptions {
+  prefix?: string;
+  format?: 'hex' | 'base64';
+  length?: number;
+}
+
+export function generateApiKey({
+  format = 'base64',
+  prefix,
+  length = 32,
+}: GenerateApiKeyOptions): string {
   const apiKey = crypto.randomBytes(length).toString(format);
 
   return prefix ? `${prefix}_${apiKey}` : apiKey;
@@ -14,6 +20,6 @@ export function generateApiKey(
 export async function hashApiKey(apiKey: string): Promise<string> {
   const salt = crypto.randomBytes(16);
   const hashedKey = await argon2.hash(apiKey, { salt });
-  
+
   return hashedKey;
 }
