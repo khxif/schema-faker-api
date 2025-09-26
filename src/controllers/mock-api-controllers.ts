@@ -1,10 +1,11 @@
 import type { Context } from 'hono';
 import { db } from '../db/index.js';
-import { mockApiTable, usersTable } from '../db/schema.js';
+import { apiKeyTable, mockApiTable, usersTable } from '../db/schema.js';
 import { and, eq } from 'drizzle-orm';
 import { JSONSchemaFaker as jsf, type Schema } from 'json-schema-faker';
 import { smartFields } from '../lib/smart-fields.js';
 import { normalizeKey } from '../lib/utils.js';
+import { verifyApiKey } from '../lib/api-key.js';
 
 export const getMockAPIs = async (c: Context) => {
   try {
@@ -109,6 +110,20 @@ export async function getAPIEndpoint(c: Context) {
       .where(and(eq(mockApiTable.userId, Number(userId)), eq(mockApiTable.path, `/${path}`)))
       .limit(1);
     if (!existingEndpoint) return c.json({ message: 'API Endpoint not found' }, 404);
+
+    const apiKey = c.req.header('x-api-key');
+    if (!apiKey) return c.json({ message: 'API Key is required' }, 401);
+
+    const apiKeys = await db
+      .select()
+      .from(apiKeyTable)
+      .where(eq(apiKeyTable.userId, Number(userId)));
+    if (apiKeys.length === 0) return c.json({ message: 'No API Keys found for this user' }, 403);
+
+    const isValidKey = await Promise.all(
+      apiKeys.map(async key => await verifyApiKey(key.key, apiKey)),
+    ).then(results => results.some(res => res === true));
+    if (!isValidKey) return c.json({ message: 'Invalid API Key' }, 403);
 
     const schema = JSON.parse(existingEndpoint.schema);
 
