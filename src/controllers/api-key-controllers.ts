@@ -1,8 +1,8 @@
+import { and, eq } from 'drizzle-orm';
 import type { Context } from 'hono';
 import { db } from '../db/index.js';
 import { apiKeyTable } from '../db/schema.js';
 import { generateApiKey, hashApiKey } from '../lib/api-key.js';
-import { and, eq } from 'drizzle-orm';
 
 export const getApiKeys = async (c: Context) => {
   try {
@@ -55,11 +55,10 @@ export const deleteApiKey = async (c: Context) => {
 
     const { id } = c.req.param();
     if (!id) return c.json({ message: 'API Key ID is required' }, 400);
-    if (isNaN(Number(id))) return c.json({ message: 'API Key ID must be a number' }, 400);
 
     await db
       .delete(apiKeyTable)
-      .where(and(eq(apiKeyTable.id, Number(id)), eq(apiKeyTable.userId, user.id)));
+      .where(and(eq(apiKeyTable.id, id), eq(apiKeyTable.userId, user.id)));
 
     return c.json({ message: 'API Key deleted successfully' });
   } catch (error) {

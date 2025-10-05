@@ -1,10 +1,10 @@
-import { integer, pgEnum, pgTable, timestamp, varchar } from 'drizzle-orm/pg-core';
+import { integer, pgEnum, pgTable, timestamp, uuid, varchar } from 'drizzle-orm/pg-core';
 
 export const roleEnum = pgEnum('role_enum', ['user', 'admin']);
 export const schemaTypeEnum = pgEnum('schema_type', ['json', 'mongoose', 'prisma', 'drizzle']);
 
 export const usersTable = pgTable('users', {
-  id: integer().primaryKey().generatedAlwaysAsIdentity(),
+  id: uuid().primaryKey().defaultRandom(),
   name: varchar({ length: 255 }).notNull(),
   email: varchar({ length: 255 }).notNull().unique(),
   profilePicture: varchar({ length: 255 }),
@@ -15,8 +15,8 @@ export const usersTable = pgTable('users', {
 });
 
 export const mockApiTable = pgTable('mock_api', {
-  id: integer().primaryKey().generatedAlwaysAsIdentity(),
-  userId: integer()
+  id: uuid().primaryKey().defaultRandom(),
+  userId: uuid()
     .notNull()
     .references(() => usersTable.id, { onDelete: 'cascade' }),
   path: varchar({ length: 100 }).notNull(),
@@ -27,8 +27,8 @@ export const mockApiTable = pgTable('mock_api', {
 });
 
 export const apiKeyTable = pgTable('api_keys', {
-  id: integer().primaryKey().generatedAlwaysAsIdentity(),
-  userId: integer()
+  id: uuid().primaryKey().defaultRandom(),
+  userId: uuid()
     .notNull()
     .references(() => usersTable.id, { onDelete: 'cascade' }),
   name: varchar({ length: 255 }).notNull(),

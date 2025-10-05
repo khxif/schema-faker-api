@@ -1,11 +1,11 @@
+import { and, eq } from 'drizzle-orm';
 import type { Context } from 'hono';
+import { JSONSchemaFaker as jsf, type Schema } from 'json-schema-faker';
 import { db } from '../db/index.js';
 import { apiKeyTable, mockApiTable, usersTable } from '../db/schema.js';
-import { and, eq } from 'drizzle-orm';
-import { JSONSchemaFaker as jsf, type Schema } from 'json-schema-faker';
+import { verifyApiKey } from '../lib/api-key.js';
 import { smartFields } from '../lib/smart-fields.js';
 import { normalizeKey } from '../lib/utils.js';
-import { verifyApiKey } from '../lib/api-key.js';
 
 export const getMockAPIs = async (c: Context) => {
   try {
@@ -60,11 +60,8 @@ export async function deleteMockAPI(c: Context) {
     const user = c.get('user');
     if (!user) return c.json({ message: 'User not found' }, 404);
 
-    const id = c.req.param('id');
-    if (!id) return c.json({ message: 'Missing API Id.' }, 400);
-
-    const apiId = Number(id);
-    if (isNaN(apiId)) return c.json({ message: 'Invalid API Id.' }, 400);
+    const apiId = c.req.param('id');
+    if (!apiId) return c.json({ message: 'Missing API Id.' }, 400);
 
     const [existingEndpoint] = await db
       .select()
@@ -95,29 +92,25 @@ export async function getAPIEndpoint(c: Context) {
     const userId = c.req.param('userId');
     const path = c.req.param('path');
     if (!userId || !path) return c.json({ message: 'Missing Entries.' }, 400);
-    if (isNaN(Number(userId))) return c.json({ message: 'Invalid User Id.' }, 400);
 
     const [isExistingUser] = await db
       .select()
       .from(usersTable)
-      .where(eq(usersTable.id, Number(userId)))
+      .where(eq(usersTable.id, userId))
       .limit(1);
     if (!isExistingUser) return c.json({ message: 'User not found' }, 404);
 
     const [existingEndpoint] = await db
       .select()
       .from(mockApiTable)
-      .where(and(eq(mockApiTable.userId, Number(userId)), eq(mockApiTable.path, `/${path}`)))
+      .where(and(eq(mockApiTable.userId, userId), eq(mockApiTable.path, `/${path}`)))
       .limit(1);
     if (!existingEndpoint) return c.json({ message: 'API Endpoint not found' }, 404);
 
     const apiKey = c.req.header('x-api-key');
     if (!apiKey) return c.json({ message: 'API Key is required' }, 401);
 
-    const apiKeys = await db
-      .select()
-      .from(apiKeyTable)
-      .where(eq(apiKeyTable.userId, Number(userId)));
+    const apiKeys = await db.select().from(apiKeyTable).where(eq(apiKeyTable.userId, userId));
     if (apiKeys.length === 0) return c.json({ message: 'No API Keys found for this user' }, 403);
 
     const isValidKey = await Promise.all(
