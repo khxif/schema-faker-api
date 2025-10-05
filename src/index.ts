@@ -2,16 +2,16 @@ import { faker } from '@faker-js/faker';
 import { serve } from '@hono/node-server';
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
+import { logger } from 'hono/logger';
 import { JSONSchemaFaker as jsf } from 'json-schema-faker';
 
 import { config } from './config/config.js';
-import { rateLimit } from './lib/rate-limiter.js';
 
+import { getAPIEndpoint } from './controllers/mock-api-controllers.js';
 import { apiKeyRouter } from './routes/api-key.js';
 import { authRouter } from './routes/auth-route.js';
 import { mockAPIRouter } from './routes/mock-api.js';
 import { mockDataRouter } from './routes/mock-data-route.js';
-import { logger } from 'hono/logger';
 
 jsf.extend('faker', () => faker);
 jsf.option({
@@ -27,9 +27,10 @@ const app = new Hono().basePath('/api');
 
 app.use(logger());
 app.use('*', cors());
-app.use('*', rateLimit);
+// app.use('*', rateLimit);
 
 app.get('/', c => c.json({ message: 'Hello from Hono!' }));
+app.get('/:userId/:path{.*}', getAPIEndpoint);
 
 app.route('/auth', authRouter);
 app.route('/api-keys', apiKeyRouter);
