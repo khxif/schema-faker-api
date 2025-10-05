@@ -75,7 +75,7 @@ export async function googleLogin(c: Context) {
 export async function getAuthMe(c: Context) {
   try {
     const userId = c.get('userId');
-    if (!userId || isNaN(Number(userId))) return c.json({ message: 'Invalid User Id.' }, 404);
+    if (!userId ) return c.json({ message: 'UserID not found.' }, 404);
 
     const [user] = await db.select().from(usersTable).where(eq(usersTable.id, userId)).limit(1);
     if (!user) return c.json({ message: 'User not found' }, 404);
