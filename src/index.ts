@@ -7,7 +7,6 @@ import { JSONSchemaFaker as jsf } from 'json-schema-faker';
 
 import { config } from './config/config.js';
 
-import { getAPIEndpoint } from './controllers/mock-api-controllers.js';
 import { apiKeyRouter } from './routes/api-key.js';
 import { authRouter } from './routes/auth-route.js';
 import { mockAPIRouter } from './routes/mock-api.js';
@@ -30,7 +29,6 @@ app.use('*', cors());
 // app.use('*', rateLimit);
 
 app.get('/', c => c.json({ message: 'Hello from Hono!' }));
-app.get('/:userId/:path{.*}', getAPIEndpoint);
 
 app.route('/auth', authRouter);
 app.route('/api-keys', apiKeyRouter);

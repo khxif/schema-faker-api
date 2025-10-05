@@ -75,13 +75,14 @@ export async function googleLogin(c: Context) {
 export async function getAuthMe(c: Context) {
   try {
     const userId = c.get('userId');
-    if (!userId) return c.json({ message: 'User not found' }, 404);
+    if (!userId || isNaN(Number(userId))) return c.json({ message: 'Invalid User Id.' }, 404);
 
     const [user] = await db.select().from(usersTable).where(eq(usersTable.id, userId)).limit(1);
     if (!user) return c.json({ message: 'User not found' }, 404);
 
-    return c.json({ data:user });
+    return c.json({ data: user });
   } catch (error) {
+    console.log(error);
     return c.json({ message: (error as Error).message || 'Failed to retrieve user' }, 500);
   }
 }
