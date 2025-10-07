@@ -46,7 +46,6 @@ export function prismaToJsonSchema(schema: PrismaASTSchema) {
 
       if (bestKey && bestScore > 0.6) newProperty.faker = smartFields[bestKey];
 
-
       jsonSchema.definitions[model.name].properties[property.name] = newProperty;
     });
   });

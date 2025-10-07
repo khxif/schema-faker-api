@@ -3,6 +3,7 @@ import type { Context } from 'hono';
 import { type Schema, JSONSchemaFaker as jsf } from 'json-schema-faker';
 import mongoose from 'mongoose';
 import jsonSchema from 'mongoose-schema-jsonschema';
+
 import { generateMockData } from '../lib/generate-mockdata.js';
 import { prismaToJsonSchema } from '../lib/prisma-to-jsonschema.js';
 import { generateMongooseJsonSchema } from '../lib/schema-transformation.js';
@@ -51,29 +52,12 @@ export async function generatePrismaMockData(c: Context) {
       };
       const data = await jsf.generate(arraySchema as Schema);
       mockData[modelName] = data;
-      let autoincrementCounter = 1;
-
-      const processedData = data?.map((record: Record<string, any>) => {
-        const processedRecord = { ...record };
-
-        for (const [fieldName, fieldDef] of Object.entries(modelDef.properties)) {
-          const def = fieldDef as Record<string, any>;
-
-          const hasAutoIncrement = def['x-prisma-default']?.name === 'autoincrement';
-          const isIdField = def['x-prisma-id'] === true;
-
-          if (hasAutoIncrement && isIdField) processedRecord[fieldName] = autoincrementCounter++;
-        }
-
-        return processedRecord;
-      });
-      mockData[modelName] = processedData;
     }
 
     return c.json({
       astSchema,
       jsonSchema,
-      mockData: cleanGeneratedData(mockData),
+      mockData,
     });
   } catch (error) {
     console.log(error);
@@ -115,24 +99,4 @@ export async function seedMongooseMockData(c: Context) {
     console.log(error);
     return c.json({ message: 'Failed to generate mock data' }, 500);
   }
-}
-
-function cleanGeneratedData(
-  data: Record<string, Record<string, any>>[] | Record<string, Record<string, any>>,
-): any {
-  if (Array.isArray(data)) return data.map(cleanGeneratedData);
-
-  if (data && typeof data === 'object') {
-    const cleaned: Record<string, Record<string, any>> = {};
-
-    for (const [key, value] of Object.entries(data)) {
-      // Skip all x-prisma-* properties and relation metadata
-      if (!key.startsWith('x-prisma-') && key !== 'x-relation')
-        cleaned[key] = cleanGeneratedData(value);
-    }
-
-    return cleaned;
-  }
-
-  return data;
 }
