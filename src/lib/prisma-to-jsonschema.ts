@@ -1,4 +1,4 @@
-import type { Schema as PrismaASTSchema } from '@mrleebo/prisma-ast';
+import type { Schema as PrismaASTSchema, AttributeArgument } from '@mrleebo/prisma-ast';
 import { stringSimilarity } from 'string-similarity-js';
 import { smartFields } from './smart-fields.js';
 import { normalizeKey } from './utils.js';
@@ -9,33 +9,69 @@ export function prismaToJsonSchema(schema: PrismaASTSchema) {
     definitions: {},
   };
 
+  // First pass: Create all model definitions
   schema.list.forEach(model => {
     if (model.type !== 'model') return;
 
-    jsonSchema.definitions[model.name] = {
+    const modelDef: JSONSchemaDefinition = {
       type: 'object',
       properties: {},
     };
 
-    model?.properties?.forEach(property => {
+    model.properties?.forEach(property => {
       if (property.type !== 'field') return;
 
       const fieldType = property.fieldType;
       let newProperty: JSONSchemaProperty;
 
-      if (typeMapping[fieldType as string]) {
+      const isScalar = !!typeMapping[fieldType as string];
+      if (isScalar) {
         newProperty = { type: typeMapping[fieldType as string] };
-
         if (fieldType === 'DateTime') newProperty.format = 'date-time';
       } else {
-        if (property.array)
-          newProperty = { type: 'array', items: { $ref: `#/definitions/${fieldType}` } };
-        else newProperty = { $ref: `#/definitions/${fieldType}` };
+        // Relation field
+        newProperty = property.array
+          ? { type: 'array', items: { $ref: `#/definitions/${fieldType}` } }
+          : { $ref: `#/definitions/${fieldType}` };
+
+        newProperty['x-ref'] = fieldType;
+        newProperty['x-relation'] = property.array ? '1:N' : '1:1';
+
+        // Extract @relation info if it exists
+        const relationAttr = property.attributes?.find(a => a.name === 'relation');
+        if (relationAttr) {
+          const getArrayArg = (args?: AttributeArgument[], key?: string): string[] | undefined => {
+            const arg = args?.find(
+              a =>
+                a.value &&
+                typeof a.value === 'object' &&
+                'key' in a.value &&
+                (a.value as any).key === key
+            );
+
+            const arrayValue = arg?.value as any;
+            if (
+              arrayValue &&
+              typeof arrayValue.value === 'object' &&
+              arrayValue.value.type === 'array'
+            ) {
+              return arrayValue.value.args?.filter((x: any) => typeof x === 'string');
+            }
+            return undefined;
+          };
+
+          newProperty['x-fields'] = getArrayArg(relationAttr.args, 'fields');
+          newProperty['x-references'] = getArrayArg(relationAttr.args, 'references');
+        } else {
+          // This is the inverse side (no @relation attribute)
+          // We'll set x-references to ['id'] by default
+          newProperty['x-references'] = ['id'];
+        }
       }
 
+      // Smart faker field matching
       let bestKey: string | null = null;
-      let bestScore: number = 0;
-
+      let bestScore = 0;
       for (const smartKey of Object.keys(smartFields)) {
         const score = stringSimilarity(normalizeKey(property.name), smartKey);
         if (score > bestScore) {
@@ -43,11 +79,12 @@ export function prismaToJsonSchema(schema: PrismaASTSchema) {
           bestKey = smartKey;
         }
       }
-
       if (bestKey && bestScore > 0.6) newProperty.faker = smartFields[bestKey];
 
-      jsonSchema.definitions[model.name].properties[property.name] = newProperty;
+      modelDef.properties[property.name] = newProperty;
     });
+
+    jsonSchema.definitions[model.name] = modelDef;
   });
 
   return jsonSchema;
@@ -63,3 +100,4 @@ const typeMapping: Record<string, 'string' | 'number' | 'boolean' | 'object'> = 
   Mixed: 'object',
   ObjectId: 'string',
 };
+
