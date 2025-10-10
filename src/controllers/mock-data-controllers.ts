@@ -2,6 +2,8 @@ import { getSchema } from '@mrleebo/prisma-ast';
 import type { Context } from 'hono';
 import { type Schema, JSONSchemaFaker as jsf } from 'json-schema-faker';
 import mongoose from 'mongoose';
+import { createId } from '@paralleldrive/cuid2';
+import { v4 as uuidv4 } from 'uuid';
 import jsonSchema from 'mongoose-schema-jsonschema';
 
 import { generateMockData } from '../lib/generate-mockdata.js';
@@ -44,6 +46,13 @@ export async function generatePrismaMockData(c: Context) {
 
     const mockData: Record<string, Record<string, any>[]> = {};
 
+    const counters: Record<string, number> = {};
+    const nextId = (model: string) => {
+      if (!counters[model]) counters[model] = 1;
+      else counters[model]++;
+      return counters[model];
+    };
+
     // Step 1: Generate scalar mock data
     for (const [modelName, modelDef] of Object.entries(scalarJsonSchema.definitions)) {
       const arraySchema: Schema = {
@@ -53,19 +62,39 @@ export async function generatePrismaMockData(c: Context) {
         items: { $ref: `#/definitions/${modelName}` },
         definitions: scalarJsonSchema.definitions,
       };
-      mockData[modelName] = await jsf.generate(arraySchema as Schema);
+
+      let records:Record<string,unknown>[] = await jsf.generate(arraySchema as Schema);
+
+      // 🔹 Apply auto-increment if defined
+      for (const [fieldName, fieldDef] of Object.entries(modelDef.properties)) {
+        const field = fieldDef as JSONSchemaProperty;
+        if (field['x-autoIncrement']) 
+          records = records.map(r => ({ ...r, [fieldName]: nextId(modelName) }));
+
+         if (field['x-uuid']) 
+            records = records.map(r => ({ ...r, [fieldName]: uuidv4() }));
+        
+        if (field['x-cuid']) 
+          records = records.map(r => ({ ...r, [fieldName]: createId() }));
+        
+      }
+
+      mockData[modelName] = records;
     }
 
     // Step 2: Build relation mapping (find all relations in the schema)
-    const relationMap: Record<string, Array<{
-      fromModel: string;
-      fromField: string;
-      toModel: string;
-      toField: string | null;
-      fields: string[] | null;
-      references: string[];
-      relationType: '1:1' | '1:N';
-    }>> = {};
+    const relationMap: Record<
+      string,
+      Array<{
+        fromModel: string;
+        fromField: string;
+        toModel: string;
+        toField: string | null;
+        fields: string[] | null;
+        references: string[];
+        relationType: '1:1' | '1:N';
+      }>
+    > = {};
 
     for (const [modelName, modelDef] of Object.entries(jsonSchema.definitions)) {
       for (const [fieldName, fieldDef] of Object.entries(modelDef.properties)) {
@@ -85,7 +114,7 @@ export async function generatePrismaMockData(c: Context) {
           toField: null, // Will find later
           fields: fields || null,
           references: references || ['id'],
-          relationType: relationType || '1:1'
+          relationType: relationType || '1:1',
         });
       }
     }
@@ -108,9 +137,10 @@ export async function generatePrismaMockData(c: Context) {
 
           if (relation.relationType === '1:1') {
             const availableTargets = targetRecords.filter(t => !usedTargets.has(t.id));
-            randomTarget = availableTargets.length > 0
-              ? availableTargets[Math.floor(Math.random() * availableTargets.length)]
-              : targetRecords[Math.floor(Math.random() * targetRecords.length)];
+            randomTarget =
+              availableTargets.length > 0
+                ? availableTargets[Math.floor(Math.random() * availableTargets.length)]
+                : targetRecords[Math.floor(Math.random() * targetRecords.length)];
             usedTargets.add(randomTarget.id);
           } else {
             randomTarget = targetRecords[Math.floor(Math.random() * targetRecords.length)];
@@ -140,14 +170,15 @@ export async function generatePrismaMockData(c: Context) {
         if (!targetRecords?.length) continue;
 
         // Find the inverse relation in target model
-        const inverseRelations = relationMap[relation.toModel]?.filter(r => 
-          r.toModel === modelName && !r.fields
-        ) || [];
+        const inverseRelations =
+          relationMap[relation.toModel]?.filter(r => r.toModel === modelName && !r.fields) || [];
 
         for (const inverseRelation of inverseRelations) {
           records.forEach(record => {
             const foreignKeyValue = record[relation.fields![0]];
-            const targetRecord = targetRecords.find(t => t[relation.references[0]] === foreignKeyValue);
+            const targetRecord = targetRecords.find(
+              t => t[relation.references[0]] === foreignKeyValue,
+            );
 
             if (targetRecord) {
               if (inverseRelation.relationType === '1:1') {
@@ -176,10 +207,10 @@ export async function generatePrismaMockData(c: Context) {
   }
 }
 
-function shallowCopyWithoutRelations(record: any): any {
+function shallowCopyWithoutRelations(record: Record<string, unknown>) {
   if (!record || typeof record !== 'object') return record;
 
-  const copy: any = {};
+  const copy: Record<string, unknown> = {};
 
   for (const key in record) {
     const value = record[key];
@@ -237,5 +268,3 @@ export async function seedMongooseMockData(c: Context) {
     return c.json({ message: 'Failed to generate mock data' }, 500);
   }
 }
-
-

@@ -13,6 +13,7 @@
     "@hono/node-server": "^1.19.0",
     "@mrleebo/prisma-ast": "^0.13.0",
     "@neondatabase/serverless": "^1.0.1",
+    "@paralleldrive/cuid2": "^2.2.2",
     "argon2": "^0.44.0",
     "dotenv": "^17.2.2",
     "drizzle-orm": "^0.44.5",
@@ -25,6 +26,7 @@
     "mongoose": "^8.18.1",
     "mongoose-schema-jsonschema": "^3.0.2",
     "string-similarity-js": "^2.1.4",
+    "uuid": "^13.0.0",
     "zod": "^4.1.8"
   },
   "devDependencies": {

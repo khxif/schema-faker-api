@@ -1,4 +1,4 @@
-import type { Schema as PrismaASTSchema, AttributeArgument } from '@mrleebo/prisma-ast';
+import type { AttributeArgument, Schema as PrismaASTSchema } from '@mrleebo/prisma-ast';
 import { stringSimilarity } from 'string-similarity-js';
 import { smartFields } from './smart-fields.js';
 import { normalizeKey } from './utils.js';
@@ -9,7 +9,6 @@ export function prismaToJsonSchema(schema: PrismaASTSchema) {
     definitions: {},
   };
 
-  // First pass: Create all model definitions
   schema.list.forEach(model => {
     if (model.type !== 'model') return;
 
@@ -46,7 +45,7 @@ export function prismaToJsonSchema(schema: PrismaASTSchema) {
                 a.value &&
                 typeof a.value === 'object' &&
                 'key' in a.value &&
-                (a.value as any).key === key
+                (a.value as any).key === key,
             );
 
             const arrayValue = arg?.value as any;
@@ -66,6 +65,23 @@ export function prismaToJsonSchema(schema: PrismaASTSchema) {
           // This is the inverse side (no @relation attribute)
           // We'll set x-references to ['id'] by default
           newProperty['x-references'] = ['id'];
+        }
+      }
+
+      for (const attr of property.attributes || []) {
+        if (attr.name === 'default' && attr.args?.length) {
+          const firstArg = attr.args[0] as { value: { type: string; name: string } };
+          if (
+            firstArg.value &&
+            typeof firstArg.value === 'object' &&
+            firstArg.value.type === 'function'
+          ) {
+            const fnName = firstArg.value.name;
+
+            if (fnName === 'autoincrement') newProperty['x-autoIncrement'] = true;
+            if (fnName === 'uuid') newProperty['x-uuid'] = true;
+            if (fnName === 'cuid') newProperty['x-cuid'] = true;
+          }
         }
       }
 
@@ -100,4 +116,3 @@ const typeMapping: Record<string, 'string' | 'number' | 'boolean' | 'object'> = 
   Mixed: 'object',
   ObjectId: 'string',
 };
-
