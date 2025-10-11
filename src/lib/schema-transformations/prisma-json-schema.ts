@@ -1,7 +1,7 @@
 import type { AttributeArgument, Schema as PrismaASTSchema } from '@mrleebo/prisma-ast';
 import { stringSimilarity } from 'string-similarity-js';
-import { smartFields } from './smart-fields.js';
-import { normalizeKey } from './utils.js';
+import { smartFields } from '../smart-fields.js';
+import { normalizeKey } from '../utils.js';
 
 export function prismaToJsonSchema(schema: PrismaASTSchema) {
   const jsonSchema: JSONSchema = {

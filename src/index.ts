@@ -28,7 +28,7 @@ app.use(logger());
 app.use('*', cors());
 // app.use('*', rateLimit);
 
-app.get('/', c => c.json({ message: 'Hello from Hono!' }));
+app.get('/', c => c.json({ message: 'Hello from ZchemaCraft!' }));
 
 app.route('/auth', authRouter);
 app.route('/api-keys', apiKeyRouter);

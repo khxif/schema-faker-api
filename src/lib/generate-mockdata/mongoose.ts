@@ -1,7 +1,7 @@
 import { JSONSchemaFaker as jsf, type Schema } from 'json-schema-faker';
 import mongoose from 'mongoose';
 
-export async function generateMockData(jsonSchema: JSONSchema) {
+export async function generateStructuredMongooseMockData(jsonSchema: JSONSchema) {
   const mockData: Record<string, Record<string, unknown>[]> = {};
 
   for (const key of Object.keys(jsonSchema.definitions)) {

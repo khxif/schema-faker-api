@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
 import { stringSimilarity } from 'string-similarity-js';
-import { smartFields } from './smart-fields.js';
-import { normalizeKey } from './utils.js';
+import { smartFields } from '../smart-fields.js';
+import { normalizeKey } from '../utils.js';
 
 export const generateMongooseJsonSchema = (schema: Record<string, unknown>) => {
   const jsonSchema: JSONSchema = {
