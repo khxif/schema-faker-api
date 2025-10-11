@@ -1,15 +1,11 @@
 import { eq } from 'drizzle-orm';
-import admin from 'firebase-admin';
 import { type Context } from 'hono';
 import jwt from 'jsonwebtoken';
 import { config } from '../config/config.js';
 import { db } from '../db/index.js';
 import { usersTable } from '../db/schema.js';
+import { supabase } from '../supabase/client.js';
 import type { NewUser } from '../types/types.js';
-
-admin.initializeApp({
-  credential: admin.credential.cert(config.firebaseServiceAccount),
-});
 
 export async function googleLogin(c: Context) {
   try {
@@ -18,14 +14,17 @@ export async function googleLogin(c: Context) {
 
     const token = header.split(' ')[1];
 
-    const decoded = await admin.auth().verifyIdToken(token);
-    if (!decoded.email || !decoded.name || !decoded.user_id)
-      return c.json({ message: 'Invalid Firebase token' }, 400);
+    const { data, error } = await supabase.auth.getUser(token);
+    console.log(data);
+    console.log(error);
+    if (error) return c.json({ message: 'Invalid token' }, 401);
+
+    const userMetadata = data.user.user_metadata;
 
     const [existingUser] = await db
       .select()
       .from(usersTable)
-      .where(eq(usersTable.email, decoded.email as string))
+      .where(eq(usersTable.email, userMetadata.email as string))
       .limit(1);
 
     if (existingUser) {
@@ -44,12 +43,12 @@ export async function googleLogin(c: Context) {
     }
 
     const newUser = {
-      email: decoded.email,
-      name: decoded.name,
-      profilePicture: decoded.picture ?? '',
+      email: userMetadata.email,
+      name: userMetadata.name,
+      profilePicture: userMetadata.picture ?? '',
       lastSignedIn: new Date(),
       role: 'user',
-      authProviderId: decoded?.user_id,
+      authProviderId: userMetadata.provider_id ?? '',
     } satisfies NewUser;
 
     const [user] = await db
@@ -75,7 +74,7 @@ export async function googleLogin(c: Context) {
 export async function getAuthMe(c: Context) {
   try {
     const userId = c.get('userId');
-    if (!userId ) return c.json({ message: 'UserID not found.' }, 404);
+    if (!userId) return c.json({ message: 'UserID not found.' }, 404);
 
     const [user] = await db.select().from(usersTable).where(eq(usersTable.id, userId)).limit(1);
     if (!user) return c.json({ message: 'User not found' }, 404);
