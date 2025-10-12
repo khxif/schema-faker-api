@@ -15,8 +15,6 @@ export async function googleLogin(c: Context) {
     const token = header.split(' ')[1];
 
     const { data, error } = await supabase.auth.getUser(token);
-    console.log(data);
-    console.log(error);
     if (error) return c.json({ message: 'Invalid token' }, 401);
 
     const userMetadata = data.user.user_metadata;

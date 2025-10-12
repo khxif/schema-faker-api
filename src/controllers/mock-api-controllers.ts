@@ -1,9 +1,15 @@
+import { getSchema } from '@mrleebo/prisma-ast';
 import { and, eq } from 'drizzle-orm';
 import type { Context } from 'hono';
 import { JSONSchemaFaker as jsf, type Schema } from 'json-schema-faker';
 import { db } from '../db/index.js';
 import { apiKeyTable, mockApiTable, usersTable } from '../db/schema.js';
 import { verifyApiKey } from '../lib/api-key.js';
+import { generateStructuredMongooseMockData } from '../lib/generate-mockdata/mongoose.js';
+import { generateStructuredPrismaMockData } from '../lib/generate-mockdata/prisma.js';
+import { generateMongooseJsonSchema } from '../lib/schema-transformations/mongoose-json-schema.js';
+import { prismaToJsonSchema } from '../lib/schema-transformations/prisma-json-schema.js';
+import { toScalarJsonSchema } from '../lib/schema-transformations/prisma-scalar-json-schema.js';
 import { smartFields } from '../lib/smart-fields.js';
 import { normalizeKey } from '../lib/utils.js';
 
@@ -32,7 +38,7 @@ export async function createMockAPI(c: Context) {
     const [existingEndpoint] = await db
       .select()
       .from(mockApiTable)
-      .where(eq(mockApiTable.path, path))
+      .where(and(eq(mockApiTable.path, path), eq(mockApiTable.userId, user.id)))
       .limit(1);
     if (existingEndpoint) return c.json({ message: 'Path already exists' }, 400);
 
@@ -118,34 +124,44 @@ export async function getAPIEndpoint(c: Context) {
     ).then(results => results.some(res => res === true));
     if (!isValidKey) return c.json({ message: 'Invalid API Key' }, 403);
 
-    const schema = JSON.parse(existingEndpoint.schema);
+    const schema = existingEndpoint.schema;
+
+    let mockData: Record<string, unknown> = {};
 
     if (existingEndpoint.schemaType === 'json') {
-      for (const [key, def] of Object.entries(schema))
+      for (const [key, def] of Object.entries(JSON.parse(schema))) {
         if (smartFields[normalizeKey(key)])
           (def as JSONSchemaProperty).faker = smartFields[normalizeKey(key)];
 
-      const arraySchema: Schema = {
-        type: 'array',
-        minItems: 5,
-        maxItems: 10,
-        items: {
-          type: 'object',
-          properties: schema,
-          additionalProperties: false,
-        },
-      };
+        const arraySchema: Schema = {
+          type: 'array',
+          minItems: 5,
+          maxItems: 10,
+          items: {
+            type: 'object',
+            properties: JSON.parse(schema),
+            additionalProperties: false,
+          },
+        };
 
-      const mockData = await jsf.generate(arraySchema);
-
-      return c.json({
-        message: `API Endpoint for user ${userId} and path ${path}`,
-        schema,
-        mockData,
-      });
+        mockData = await jsf.generate(arraySchema);
+      }
     }
 
-    return c.json({ message: `API Endpoint for user ${userId} and path ${path}`, schema });
+    if (existingEndpoint.schemaType === 'mongoose') {
+      const jsonSchema = generateMongooseJsonSchema(JSON.parse(schema));
+      mockData = await generateStructuredMongooseMockData(jsonSchema);
+    }
+
+    if (existingEndpoint.schemaType === 'prisma') {
+      const astSchema = getSchema(schema);
+      const jsonSchema = prismaToJsonSchema(astSchema);
+      const scalarJsonSchema = toScalarJsonSchema(jsonSchema);
+
+      mockData = await generateStructuredPrismaMockData(jsonSchema, scalarJsonSchema);
+    }
+
+    return c.json(mockData);
   } catch (error) {
     console.log(error);
     return c.json({ message: (error as Error).message || 'Failed to fetch API endpoint' }, 500);
