@@ -83,6 +83,8 @@ export function prismaToJsonSchema(schema: PrismaASTSchema) {
             if (fnName === 'cuid') newProperty['x-cuid'] = true;
           }
         }
+        if (attr.name === 'ObjectId' && attr.kind === 'field' && attr.group === 'db')
+          newProperty['x-objectid'] = true;
       }
 
       // Smart faker field matching

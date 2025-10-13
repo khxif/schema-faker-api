@@ -1,5 +1,6 @@
 import { createId } from '@paralleldrive/cuid2';
 import { type Schema, JSONSchemaFaker as jsf } from 'json-schema-faker';
+import mongoose from 'mongoose';
 import { v4 as uuidv4 } from 'uuid';
 
 export async function generateStructuredPrismaMockData(
@@ -36,6 +37,9 @@ export async function generateStructuredPrismaMockData(
       if (field['x-uuid']) records = records.map(r => ({ ...r, [fieldName]: uuidv4() }));
 
       if (field['x-cuid']) records = records.map(r => ({ ...r, [fieldName]: createId() }));
+
+      if (field['x-objectid'])
+        records = records.map(r => ({ ...r, [fieldName]: new mongoose.Types.ObjectId() }));
     }
 
     mockData[modelName] = records;
