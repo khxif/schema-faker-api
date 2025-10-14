@@ -18,8 +18,7 @@ export function generateApiKey({
 }
 
 export async function hashApiKey(apiKey: string): Promise<string> {
-  const salt = crypto.randomBytes(16);
-  return argon2.hash(apiKey, { salt });
+  return argon2.hash(apiKey);
 }
 
 export const verifyApiKey = async (hashedKey: string, apiKey: string): Promise<boolean> => {

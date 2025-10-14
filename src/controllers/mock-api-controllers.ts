@@ -119,9 +119,16 @@ export async function getAPIEndpoint(c: Context) {
     const apiKeys = await db.select().from(apiKeyTable).where(eq(apiKeyTable.userId, userId));
     if (apiKeys.length === 0) return c.json({ message: 'No API Keys found for this user' }, 403);
 
+    let validApiKeyHash = null;
+
     const isValidKey = await Promise.all(
-      apiKeys.map(async key => await verifyApiKey(key.key, apiKey)),
-    ).then(results => results.some(res => res === true));
+      apiKeys.map(async key => {
+        const isValidApiKey = await verifyApiKey(key.key, apiKey);
+        if (isValidApiKey) validApiKeyHash = key.key;
+
+        return isValidApiKey;
+      }),
+    );
     if (!isValidKey) return c.json({ message: 'Invalid API Key' }, 403);
 
     const schema = existingEndpoint.schema;
@@ -160,6 +167,11 @@ export async function getAPIEndpoint(c: Context) {
 
       mockData = await generateStructuredPrismaMockData(jsonSchema, scalarJsonSchema);
     }
+
+    await db
+      .update(apiKeyTable)
+      .set({ updatedAt: new Date() })
+      .where(eq(apiKeyTable.key, validApiKeyHash!));
 
     return c.json(mockData);
   } catch (error) {

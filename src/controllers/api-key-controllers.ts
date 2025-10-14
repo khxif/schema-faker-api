@@ -39,7 +39,6 @@ export const createApiKey = async (c: Context) => {
       userId: user.id,
       name,
       key: hashedApiKey,
-      createdAt: new Date(),
     });
 
     return c.json({ data: apiKey, message: 'API Key created successfully' }, 201);
