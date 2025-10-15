@@ -129,7 +129,7 @@ export async function getAPIEndpoint(c: Context) {
         return isValidApiKey;
       }),
     );
-    if (!isValidKey) return c.json({ message: 'Invalid API Key' }, 403);
+    if (!validApiKeyHash) return c.json({ message: 'Invalid API Key' }, 403);
 
     const schema = existingEndpoint.schema;
 
