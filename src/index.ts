@@ -11,7 +11,7 @@ import { rateLimit } from './lib/rate-limiter.js';
 import { apiKeyRouter } from './routes/api-key.js';
 import { authRouter } from './routes/auth-route.js';
 import { mockAPIRouter } from './routes/mock-api.js';
-import { mockDataRouter } from './routes/mock-data-route.js';
+import { mockDataRouter } from './routes/mock-data.js';
 import { schemaVisualizationRouter } from './routes/visualize-schema.js';
 
 jsf.extend('faker', () => faker);
