@@ -1,5 +1,5 @@
 {
-  "name": "schema-faker-api",
+  "name": "zchemacraft-api",
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/index.ts",
