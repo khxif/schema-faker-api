@@ -1,9 +1,9 @@
-import type { Context, Next } from 'hono';
+import { eq } from 'drizzle-orm';
+import { createMiddleware } from 'hono/factory';
 import { db } from '../db/index.js';
 import { usersTable } from '../db/schema.js';
-import { eq } from 'drizzle-orm';
 
-export async function verifyUser(c: Context, next: Next) {
+export const verifyUser = createMiddleware(async (c, next) => {
   try {
     const userId = c.get('userId');
     if (!userId) return c.json({ message: 'User not found' }, 404);
@@ -17,4 +17,4 @@ export async function verifyUser(c: Context, next: Next) {
     console.log(error);
     return c.json({ message: (error as Error).message || 'Invalid User' }, 500);
   }
-}
+});

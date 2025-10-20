@@ -1,8 +1,8 @@
-import type { Context, Next } from 'hono';
+import { createMiddleware } from 'hono/factory';
 import jwt, { type JwtPayload } from 'jsonwebtoken';
 import { config } from '../config/config.js';
 
-export async function verifyToken(c: Context, next: Next) {
+export const verifyToken = createMiddleware(async (c, next) => {
   try {
     const header = c.req.header('Authorization') || c.req.header('authorization');
     if (!header) return c.json({ message: 'Authorization header missing' }, 401);
@@ -16,7 +16,6 @@ export async function verifyToken(c: Context, next: Next) {
 
     await next();
   } catch (error) {
-    console.log(error);
-    return c.json({ message: (error as Error).message || 'Invalid JWT' }, 500);
+    return c.json({ message: 'Invalid JWT' }, 500);
   }
-}
+});
