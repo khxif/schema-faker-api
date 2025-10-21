@@ -9,7 +9,7 @@ interface Config {
 }
 
 if (
-  !process.env.DATABASE_URL ||
+  !process.env.POSTGRES_DATABASE_URL ||
   !process.env.JWT_SECRET ||
   !process.env.SUPABASE_URL ||
   !process.env.SUPABASE_SERVICE_ROLE_KEY
@@ -18,7 +18,7 @@ if (
 
 export const config: Config = {
   port: Number(process.env.PORT ?? 8888),
-  dbUrl: process.env.DATABASE_URL,
+  dbUrl: process.env.POSTGRES_DATABASE_URL,
   jwtSecret: process.env.JWT_SECRET,
   supabaseUrl: process.env.SUPABASE_URL,
   supabaseServiceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY,

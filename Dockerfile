@@ -18,6 +18,8 @@ FROM base AS builder
 COPY package.json pnpm-lock.yaml ./
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
+
+RUN pnpm dlx prisma generate
 RUN pnpm run build
 
 #Run the app

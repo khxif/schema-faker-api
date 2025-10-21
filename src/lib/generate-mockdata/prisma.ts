@@ -82,13 +82,13 @@ export async function generateStructuredPrismaMockData(
     }
   }
 
-  // Step 3: Forward linking - Set foreign keys for relations with fields
+  // Step 3: Forward linking - set foreign keys only
   for (const [modelName, relations] of Object.entries(relationMap)) {
     const records = mockData[modelName];
     if (!records) continue;
 
     for (const relation of relations) {
-      if (!relation.fields) continue; // Skip inverse relations
+      if (!relation.fields) continue;
 
       const targetRecords = mockData[relation.toModel];
       if (!targetRecords?.length) continue;
@@ -109,54 +109,54 @@ export async function generateStructuredPrismaMockData(
           randomTarget = targetRecords[Math.floor(Math.random() * targetRecords.length)];
         }
 
-        // Set foreign key
+        // ✅ Only set foreign key(s)
         (relation.fields as string[]).forEach((fieldKey: string, idx: number) => {
           const refKey = relation.references[idx];
           record[fieldKey] = randomTarget[refKey];
         });
 
-        // Set relation object
-        record[relation.fromField] = shallowCopyWithoutRelations(randomTarget);
+        // Remove full object to avoid Prisma errors
+        delete record[relation.fromField];
       });
     }
   }
 
-  // Step 4: Reverse linking - Populate inverse relations
-  for (const [modelName, relations] of Object.entries(relationMap)) {
-    const records = mockData[modelName];
-    if (!records) continue;
+  // // Step 4: Reverse linking - Populate inverse relations
+  // for (const [modelName, relations] of Object.entries(relationMap)) {
+  //   const records = mockData[modelName];
+  //   if (!records) continue;
 
-    for (const relation of relations) {
-      if (!relation.fields) continue; // Only process relations with fields
+  //   for (const relation of relations) {
+  //     if (!relation.fields) continue; // Only process relations with fields
 
-      const targetRecords = mockData[relation.toModel];
-      if (!targetRecords?.length) continue;
+  //     const targetRecords = mockData[relation.toModel];
+  //     if (!targetRecords?.length) continue;
 
-      // Find the inverse relation in target model
-      const inverseRelations =
-        relationMap[relation.toModel]?.filter(r => r.toModel === modelName && !r.fields) || [];
+  //     // Find the inverse relation in target model
+  //     const inverseRelations =
+  //       relationMap[relation.toModel]?.filter(r => r.toModel === modelName && !r.fields) || [];
 
-      for (const inverseRelation of inverseRelations) {
-        records.forEach(record => {
-          const foreignKeyValue = record[relation.fields![0]];
-          const targetRecord = targetRecords.find(
-            t => t[relation.references[0]] === foreignKeyValue,
-          );
+  //     for (const inverseRelation of inverseRelations) {
+  //       records.forEach(record => {
+  //         const foreignKeyValue = record[relation.fields![0]];
+  //         const targetRecord = targetRecords.find(
+  //           t => t[relation.references[0]] === foreignKeyValue,
+  //         );
 
-          if (targetRecord) {
-            if (inverseRelation.relationType === '1:1') {
-              targetRecord[inverseRelation.fromField] = shallowCopyWithoutRelations(record);
-            } else if (inverseRelation.relationType === '1:N') {
-              if (!targetRecord[inverseRelation.fromField]) {
-                targetRecord[inverseRelation.fromField] = [];
-              }
-              targetRecord[inverseRelation.fromField].push(shallowCopyWithoutRelations(record));
-            }
-          }
-        });
-      }
-    }
-  }
+  //         if (targetRecord) {
+  //           if (inverseRelation.relationType === '1:1') {
+  //             targetRecord[inverseRelation.fromField] = shallowCopyWithoutRelations(record);
+  //           } else if (inverseRelation.relationType === '1:N') {
+  //             if (!targetRecord[inverseRelation.fromField]) {
+  //               targetRecord[inverseRelation.fromField] = [];
+  //             }
+  //             targetRecord[inverseRelation.fromField].push(shallowCopyWithoutRelations(record));
+  //           }
+  //         }
+  //       });
+  //     }
+  //   }
+  // }
   return mockData;
 }
 
