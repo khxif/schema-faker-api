@@ -1,7 +1,9 @@
 import { getSchema } from '@mrleebo/prisma-ast';
+import { execSync } from 'child_process';
+import fs from 'fs';
 import { type Context } from 'hono';
 import mongoose from 'mongoose';
-import jsonSchema from 'mongoose-schema-jsonschema';
+import path from 'path';
 import { v4 as uuidv4 } from 'uuid';
 
 import { generateStructuredMongooseMockData } from '../lib/generate-mockdata/mongoose.js';
@@ -13,12 +15,7 @@ import { validateMongoUri } from '../lib/utils.js';
 import { mongoUriSchema } from '../zod-schemas/zod-schema.js';
 
 import PrismaClientPkg from '@prisma/client';
-import { execSync } from 'child_process';
-import fs from 'fs';
-import path from 'path';
 const { PrismaClient } = PrismaClientPkg;
-
-jsonSchema(mongoose);
 
 export async function generateMongooseMockData(c: Context) {
   try {

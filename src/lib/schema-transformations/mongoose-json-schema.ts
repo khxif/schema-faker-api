@@ -1,7 +1,10 @@
 import mongoose from 'mongoose';
+import jsonSchema from 'mongoose-schema-jsonschema';
 import { stringSimilarity } from 'string-similarity-js';
 import { smartFields } from '../smart-fields.js';
 import { normalizeKey } from '../utils.js';
+
+jsonSchema(mongoose);
 
 export const generateMongooseJsonSchema = (schema: Record<string, unknown>) => {
   const jsonSchema: JSONSchema = {
@@ -25,12 +28,15 @@ export const generateMongooseJsonSchema = (schema: Record<string, unknown>) => {
       //   definition.minimum = 0;
       //   definition.type = 'integer';
       // }
-      if(definition.type === 'string' && definition.format === 'date-time' && definition.default=='now'){
+      if (
+        definition.type === 'string' &&
+        definition.format === 'date-time' &&
+        definition.default == 'now'
+      ) {
         definition.default = undefined;
         definition.faker = 'date.recent';
-        
-      } 
-  
+      }
+
       if (
         definition &&
         typeof definition === 'object' &&

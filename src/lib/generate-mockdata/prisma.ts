@@ -28,7 +28,6 @@ export async function generateStructuredPrismaMockData(
 
     let records: Record<string, unknown>[] = await jsf.generate(arraySchema as Schema);
 
-    // 🔹 Apply auto-increment if defined
     for (const [fieldName, fieldDef] of Object.entries(modelDef.properties)) {
       const field = fieldDef as JSONSchemaProperty;
       if (field['x-autoIncrement'])
@@ -74,7 +73,7 @@ export async function generateStructuredPrismaMockData(
         fromModel: modelName,
         fromField: fieldName,
         toModel: refModel,
-        toField: null, // Will find later
+        toField: null, 
         fields: fields || null,
         references: references || ['id'],
         relationType: relationType || '1:1',
