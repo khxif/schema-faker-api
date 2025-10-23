@@ -8,6 +8,8 @@ import { JSONSchemaFaker as jsf } from 'json-schema-faker';
 import { config } from './config/config.js';
 import { rateLimit } from './lib/rate-limiter.js';
 
+import { errorHandler } from './lib/error-handler.js';
+import { adminRouter } from './routes/admin.js';
 import { apiKeyRouter } from './routes/api-key.js';
 import { authRouter } from './routes/auth-route.js';
 import { mockAPIRouter } from './routes/mock-api.js';
@@ -32,11 +34,14 @@ app.use('*', rateLimit);
 
 app.get('/', c => c.json({ message: 'Hello from ZchemaCraft!' }));
 
+app.route('/admin', adminRouter);
 app.route('/auth', authRouter);
 app.route('/api-keys', apiKeyRouter);
 app.route('/mock-api', mockAPIRouter);
 app.route('/mock-data', mockDataRouter);
 app.route('/visualize-schema', schemaVisualizationRouter);
+
+app.onError(errorHandler);
 
 serve({ fetch: app.fetch, port: config.port }, info => {
   console.log(`Server is running on http://localhost:${info.port}`);

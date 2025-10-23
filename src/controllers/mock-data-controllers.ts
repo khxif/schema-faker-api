@@ -18,81 +18,67 @@ import PrismaClientPkg from '@prisma/client';
 const { PrismaClient } = PrismaClientPkg;
 
 export async function generateMongooseMockData(c: Context) {
-  try {
-    if (c.req.method === 'OPTIONS') return c.text('');
+  if (c.req.method === 'OPTIONS') return c.text('');
 
-    const { schema } = await c.req.json();
-    if (!schema) return c.json({ message: 'Missing Schema' });
+  const { schema } = await c.req.json();
+  if (!schema) return c.json({ message: 'Missing Schema' });
 
-    // const validateSchema = inputSchema.safeParse(schema);
-    // if (!validateSchema.success) return c.json({ message: 'Invalid Schema' }, 400);
+  // const validateSchema = inputSchema.safeParse(schema);
+  // if (!validateSchema.success) return c.json({ message: 'Invalid Schema' }, 400);
 
-    const jsonSchema = generateMongooseJsonSchema(schema);
-    const mockData = await generateStructuredMongooseMockData(jsonSchema);
+  const jsonSchema = generateMongooseJsonSchema(schema);
+  const mockData = await generateStructuredMongooseMockData(jsonSchema);
 
-    return c.json({ jsonSchema, mockData });
-  } catch (error) {
-    console.log(error);
-    return c.json({ message: 'Failed to generate mock data' }, 500);
-  }
+  return c.json({ jsonSchema, mockData });
 }
 
 export async function generatePrismaMockData(c: Context) {
-  try {
-    const { schema } = await c.req.json();
-    if (!schema) return c.json({ message: 'Missing Schema' });
+  const { schema } = await c.req.json();
+  if (!schema) return c.json({ message: 'Missing Schema' });
 
-    const astSchema = getSchema(schema);
-    const jsonSchema = prismaToJsonSchema(astSchema);
-    const scalarJsonSchema = toScalarJsonSchema(jsonSchema);
+  const astSchema = getSchema(schema);
+  const jsonSchema = prismaToJsonSchema(astSchema);
+  const scalarJsonSchema = toScalarJsonSchema(jsonSchema);
 
-    const mockData = await generateStructuredPrismaMockData(jsonSchema, scalarJsonSchema);
+  const mockData = await generateStructuredPrismaMockData(jsonSchema, scalarJsonSchema);
 
-    return c.json({
-      astSchema,
-      jsonSchema,
-      scalarJsonSchema,
-      mockData,
-    });
-  } catch (error) {
-    return c.json({ message: 'Failed to generate mock data' }, 500);
-  }
+  return c.json({
+    astSchema,
+    jsonSchema,
+    scalarJsonSchema,
+    mockData,
+  });
 }
 
 export async function seedMongooseMockData(c: Context) {
-  try {
-    const { schema, uri } = await c.req.json();
-    if (!schema || !uri) return c.json({ message: 'Missing Schema or URI' });
+  const { schema, uri } = await c.req.json();
+  if (!schema || !uri) return c.json({ message: 'Missing Schema or URI' });
 
-    // const validateSchema = inputSchema.safeParse(schema);
-    // if (!validateSchema.success) return c.json({ message: 'Invalid Schema' }, 400);
+  // const validateSchema = inputSchema.safeParse(schema);
+  // if (!validateSchema.success) return c.json({ message: 'Invalid Schema' }, 400);
 
-    const validateUri = mongoUriSchema.safeParse(uri);
-    if (!validateUri.success) return c.json({ message: 'Invalid URI' }, 400);
+  const validateUri = mongoUriSchema.safeParse(uri);
+  if (!validateUri.success) return c.json({ message: 'Invalid URI' }, 400);
 
-    if (!(await validateMongoUri(uri))) return c.json({ message: 'Invalid MongoDB URI' }, 400);
+  if (!(await validateMongoUri(uri))) return c.json({ message: 'Invalid MongoDB URI' }, 400);
 
-    const jsonSchema = generateMongooseJsonSchema(schema);
-    const mockData = await generateStructuredMongooseMockData(jsonSchema);
+  const jsonSchema = generateMongooseJsonSchema(schema);
+  const mockData = await generateStructuredMongooseMockData(jsonSchema);
 
-    for (const [model, fields] of Object.entries(schema)) {
-      await mongoose.connect(uri).then(() => {
-        console.log('Connected to MongoDB');
-      });
+  for (const [model, fields] of Object.entries(schema)) {
+    await mongoose.connect(uri).then(() => {
+      console.log('Connected to MongoDB');
+    });
 
-      const mongooseSchema = new mongoose.Schema(fields as mongoose.SchemaDefinition);
-      const newModel = mongoose?.models[model] || mongoose.model(model, mongooseSchema);
+    const mongooseSchema = new mongoose.Schema(fields as mongoose.SchemaDefinition);
+    const newModel = mongoose?.models[model] || mongoose.model(model, mongooseSchema);
 
-      await newModel.deleteMany({});
-      await newModel.insertMany(mockData[model]);
-      await mongoose.connection.close();
-    }
-
-    return c.json({ jsonSchema, mockData });
-  } catch (error) {
-    console.log(error);
-    return c.json({ message: 'Failed to generate mock data' }, 500);
+    await newModel.deleteMany({});
+    await newModel.insertMany(mockData[model]);
+    await mongoose.connection.close();
   }
+
+  return c.json({ jsonSchema, mockData });
 }
 
 export async function seedPrismaMockData(c: Context) {
@@ -102,13 +88,12 @@ export async function seedPrismaMockData(c: Context) {
 
   const schemaPath = path.join(tempDir, `schema_${uuidv4()}.prisma`);
 
-  try {
-    const { schema, db, dbUri } = await c.req.json();
-    if (!schema || !db || !dbUri) return c.json({ message: 'Missing Fields..' });
+  const { schema, db, dbUri } = await c.req.json();
+  if (!schema || !db || !dbUri) return c.json({ message: 'Missing Fields..' });
 
-    if (dbUri) process.env.DATABASE_URL = dbUri;
+  if (dbUri) process.env.DATABASE_URL = dbUri;
 
-    const prismaSchema = `datasource db {
+  const prismaSchema = `datasource db {
   provider = "${db}"
   url      = env("DATABASE_URL")
 }
@@ -120,46 +105,41 @@ generator client {
 ${schema}
 `;
 
-    fs.writeFileSync(schemaPath, prismaSchema);
+  fs.writeFileSync(schemaPath, prismaSchema);
 
-    execSync(`npx prisma generate --schema=${schemaPath}`, { stdio: 'inherit' });
-    execSync(`npx prisma migrate reset --force --skip-seed --schema=${schemaPath}`, {
-      stdio: 'inherit',
-    });
+  execSync(`npx prisma generate --schema=${schemaPath}`, { stdio: 'inherit' });
+  execSync(`npx prisma migrate reset --force --skip-seed --schema=${schemaPath}`, {
+    stdio: 'inherit',
+  });
 
-    const astSchema = getSchema(schema);
-    const jsonSchema = prismaToJsonSchema(astSchema);
-    const scalarJsonSchema = toScalarJsonSchema(jsonSchema);
+  const astSchema = getSchema(schema);
+  const jsonSchema = prismaToJsonSchema(astSchema);
+  const scalarJsonSchema = toScalarJsonSchema(jsonSchema);
 
-    const mockData = await generateStructuredPrismaMockData(jsonSchema, scalarJsonSchema);
+  const mockData = await generateStructuredPrismaMockData(jsonSchema, scalarJsonSchema);
 
-    const prisma = new PrismaClient();
+  const prisma = new PrismaClient();
 
-    for (const modelName of Object.keys(mockData)) {
-      const records = mockData[modelName];
-      if (records.length > 0) {
-        // @ts-ignore
-        await prisma[modelName].deleteMany({});
-        // @ts-ignore
-        await prisma[modelName].createMany({
-          data: records,
-          skipDuplicates: true,
-        });
-      }
+  for (const modelName of Object.keys(mockData)) {
+    const records = mockData[modelName];
+    if (records.length > 0) {
+      // @ts-ignore
+      await prisma[modelName].deleteMany({});
+      // @ts-ignore
+      await prisma[modelName].createMany({
+        data: records,
+        skipDuplicates: true,
+      });
     }
-
-    await prisma.$disconnect();
-    fs.unlinkSync(schemaPath);
-
-    return c.json({
-      astSchema,
-      jsonSchema,
-      scalarJsonSchema,
-      mockData,
-    });
-  } catch (error) {
-    console.error(error);
-    if (fs.existsSync(schemaPath)) fs.unlinkSync(schemaPath);
-    return c.json({ message: 'Failed to generate mock data' }, 500);
   }
+
+  await prisma.$disconnect();
+  fs.unlinkSync(schemaPath);
+
+  return c.json({
+    astSchema,
+    jsonSchema,
+    scalarJsonSchema,
+    mockData,
+  });
 }
