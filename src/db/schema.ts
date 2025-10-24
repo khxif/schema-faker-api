@@ -7,10 +7,11 @@ export const usersTable = pgTable('users', {
   id: uuid().primaryKey().defaultRandom(),
   name: varchar({ length: 255 }).notNull(),
   email: varchar({ length: 255 }).notNull().unique(),
+  password: varchar({ length: 255 }),
   profilePicture: varchar({ length: 255 }),
-  lastSignedIn: timestamp().defaultNow().notNull(),
+  lastSignedIn: timestamp().defaultNow(),
   role: roleEnum('role').default('user'),
-  authProviderId: varchar({ length: 255 }).notNull().unique(),
+  authProviderId: varchar({ length: 255 }).unique(),
   endpointsLeft: integer().default(5).notNull(),
 });
 

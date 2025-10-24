@@ -7,11 +7,12 @@ import { JSONSchemaFaker as jsf } from 'json-schema-faker';
 
 import { config } from './config/config.js';
 import { rateLimit } from './lib/rate-limiter.js';
-
 import { errorHandler } from './lib/error-handler.js';
+
+import { adminAuthRouter } from './routes/admin-auth.js';
 import { adminRouter } from './routes/admin.js';
 import { apiKeyRouter } from './routes/api-key.js';
-import { authRouter } from './routes/auth-route.js';
+import { authRouter } from './routes/auth.js';
 import { mockAPIRouter } from './routes/mock-api.js';
 import { mockDataRouter } from './routes/mock-data.js';
 import { schemaVisualizationRouter } from './routes/visualize-schema.js';
@@ -35,6 +36,8 @@ app.use('*', rateLimit);
 app.get('/', c => c.json({ message: 'Hello from ZchemaCraft!' }));
 
 app.route('/admin', adminRouter);
+app.route('/admin/auth', adminAuthRouter);
+
 app.route('/auth', authRouter);
 app.route('/api-keys', apiKeyRouter);
 app.route('/mock-api', mockAPIRouter);

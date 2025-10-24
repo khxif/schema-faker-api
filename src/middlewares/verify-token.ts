@@ -16,6 +16,6 @@ export const verifyToken = createMiddleware(async (c, next) => {
 
     await next();
   } catch (error) {
-    return c.json({ message: 'Invalid JWT' }, 500);
+    throw error;
   }
 });
