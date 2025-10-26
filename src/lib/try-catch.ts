@@ -5,6 +5,7 @@ export const TryCatch = (handler: Handler): Handler => {
     try {
       return await handler(c, next);
     } catch (error) {
+      console.log(error)
       throw error;
     }
   };

@@ -6,8 +6,8 @@ import { logger } from 'hono/logger';
 import { JSONSchemaFaker as jsf } from 'json-schema-faker';
 
 import { config } from './config/config.js';
-import { rateLimit } from './lib/rate-limiter.js';
 import { errorHandler } from './lib/error-handler.js';
+import { rateLimit } from './lib/rate-limiter.js';
 
 import { adminAuthRouter } from './routes/admin-auth.js';
 import { adminRouter } from './routes/admin.js';

@@ -12,14 +12,19 @@ import { prismaToJsonSchema } from '../lib/schema-transformations/prisma-json-sc
 import { toScalarJsonSchema } from '../lib/schema-transformations/prisma-scalar-json-schema.js';
 import { smartFields } from '../lib/smart-fields.js';
 import { normalizeKey } from '../lib/utils.js';
+import { redis } from '../db/redis.js';
 
 export const getMockAPIs = async (c: Context) => {
   const user = c.get('user');
   if (!user) return c.json({ message: 'User not found' }, 404);
 
-  const APIs = await db.select().from(mockApiTable).where(eq(mockApiTable.userId, user.id));
+  const cachedApis = await redis.get(`user:${user.id}:mockAPIs`);
+  if (cachedApis) return c.json({ data: cachedApis });
 
-  return c.json({ data: APIs }, 200);
+  const apis = await db.select().from(mockApiTable).where(eq(mockApiTable.userId, user.id));
+  await redis.set(`user:${user.id}:mockAPIs`, JSON.stringify(apis), { ex: 3600 });
+
+  return c.json({ data: apis }, 200);
 };
 
 export async function createMockAPI(c: Context) {
@@ -48,6 +53,8 @@ export async function createMockAPI(c: Context) {
     .set({ endpointsLeft: user.endpointsLeft - 1 })
     .where(eq(usersTable.id, user.id));
 
+  await redis.del(`user:${user.id}:mockAPIs`);
+
   return c.json({ message: 'Mock API created successfully' }, 201);
 }
 
@@ -74,6 +81,8 @@ export async function deleteMockAPI(c: Context) {
     .update(usersTable)
     .set({ endpointsLeft: user.endpointsLeft + 1 })
     .where(eq(usersTable.id, user.id));
+
+  await redis.del(`user:${user.id}:mockAPIs`);
 
   return c.json({ message: 'Mock API deleted successfully' }, 200);
 }

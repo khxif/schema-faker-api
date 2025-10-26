@@ -3,6 +3,7 @@ import { type Context } from 'hono';
 import jwt from 'jsonwebtoken';
 import { config } from '../config/config.js';
 import { db } from '../db/index.js';
+import { redis } from '../db/redis.js';
 import { usersTable } from '../db/schema.js';
 import { supabase } from '../supabase/client.js';
 import type { NewUser } from '../types/types.js';
@@ -36,6 +37,8 @@ export async function googleLogin(c: Context) {
       { expiresIn: '7d' },
     );
 
+    await redis.del(`user:${existingUser.id}:data`);
+
     return c.json({ user: existingUser, token: jwtToken });
   }
 
@@ -64,8 +67,13 @@ export async function getAuthMe(c: Context) {
   const userId = c.get('userId');
   if (!userId) return c.json({ message: 'UserID not found.' }, 404);
 
+  const cachedUser = await redis.get(`user:${userId}:data`);
+  if (cachedUser) return c.json({ data: cachedUser });
+
   const [user] = await db.select().from(usersTable).where(eq(usersTable.id, userId)).limit(1);
   if (!user) return c.json({ message: 'User not found' }, 404);
+
+  await redis.set(`user:${user.id}:data`, JSON.stringify(user), { ex: 3600 });
 
   return c.json({ data: user });
 }

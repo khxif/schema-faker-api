@@ -4,6 +4,7 @@ import type { Context } from 'hono';
 import jwt from 'jsonwebtoken';
 import { config } from '../config/config.js';
 import { db } from '../db/index.js';
+import { redis } from '../db/redis.js';
 import { usersTable } from '../db/schema.js';
 
 export const adminLogin = async (c: Context) => {
@@ -23,6 +24,8 @@ export const adminLogin = async (c: Context) => {
   const jwtToken = jwt.sign({ id: user.id, email: user.email, role: user.role }, config.jwtSecret, {
     expiresIn: '7d',
   });
+
+  await redis.del(`user:${user.id}:data`);
 
   return c.json({ user, token: jwtToken });
 };
