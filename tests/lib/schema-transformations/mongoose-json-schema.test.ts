@@ -1,11 +1,10 @@
-import type { Schema as PrismaASTSchema } from '@mrleebo/prisma-ast';
 import { describe, expect, it } from 'vitest';
 import { generateMongooseJsonSchema } from '../../../src/lib/schema-transformations/mongoose-json-schema.js';
 
 describe('Mongoose Schema to JSON Schema', () => {
   it('should convert mongoose Schema to json Schema', () => {
     const jsonSchema = generateMongooseJsonSchema(schema);
-    
+
     expect(jsonSchema).toHaveProperty('$schema', 'http://json-schema.org/draft-07/schema#');
     expect(jsonSchema.definitions).toHaveProperty('User');
 
