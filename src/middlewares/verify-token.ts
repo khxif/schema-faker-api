@@ -1,6 +1,6 @@
+import { config } from '@/config/config.js';
 import { createMiddleware } from 'hono/factory';
 import jwt, { type JwtPayload } from 'jsonwebtoken';
-import { config } from '../config/config.js';
 
 export const verifyToken = createMiddleware(async (c, next) => {
   try {

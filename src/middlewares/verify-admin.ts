@@ -1,7 +1,7 @@
+import { db } from '@/db/index.js';
+import { usersTable } from '@/db/schema.js';
 import { and, eq } from 'drizzle-orm';
 import { createMiddleware } from 'hono/factory';
-import { db } from '../db/index.js';
-import { usersTable } from '../db/schema.js';
 
 export const verifyAdmin = createMiddleware(async (c, next) => {
   try {

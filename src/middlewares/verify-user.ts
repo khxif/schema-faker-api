@@ -1,7 +1,7 @@
+import { db } from '@/db/index.js';
+import { usersTable } from '@/db/schema.js';
 import { and, eq } from 'drizzle-orm';
 import { createMiddleware } from 'hono/factory';
-import { db } from '../db/index.js';
-import { usersTable } from '../db/schema.js';
 
 export const verifyUser = createMiddleware(async (c, next) => {
   try {
@@ -18,6 +18,6 @@ export const verifyUser = createMiddleware(async (c, next) => {
     c.set('user', user);
     await next();
   } catch (error) {
-   throw error;
+    throw error;
   }
 });

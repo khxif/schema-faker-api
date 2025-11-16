@@ -1,18 +1,18 @@
+import { db } from '@/db/index.js';
+import { redis } from '@/db/redis.js';
+import { apiKeyTable, mockApiTable, usersTable } from '@/db/schema.js';
+import { verifyApiKey } from '@/lib/api-key.js';
+import { generateStructuredMongooseMockData } from '@/lib/generate-mockdata/mongoose.js';
+import { generateStructuredPrismaMockData } from '@/lib/generate-mockdata/prisma.js';
+import { generateMongooseJsonSchema } from '@/lib/schema-transformations/mongoose-json-schema.js';
+import { prismaToJsonSchema } from '@/lib/schema-transformations/prisma-json-schema.js';
+import { toScalarJsonSchema } from '@/lib/schema-transformations/prisma-scalar-json-schema.js';
+import { smartFields } from '@/lib/smart-fields.js';
+import { normalizeKey } from '@/lib/utils.js';
 import { getSchema } from '@mrleebo/prisma-ast';
 import { and, eq } from 'drizzle-orm';
 import type { Context } from 'hono';
 import { JSONSchemaFaker as jsf, type Schema } from 'json-schema-faker';
-import { db } from '../db/index.js';
-import { apiKeyTable, mockApiTable, usersTable } from '../db/schema.js';
-import { verifyApiKey } from '../lib/api-key.js';
-import { generateStructuredMongooseMockData } from '../lib/generate-mockdata/mongoose.js';
-import { generateStructuredPrismaMockData } from '../lib/generate-mockdata/prisma.js';
-import { generateMongooseJsonSchema } from '../lib/schema-transformations/mongoose-json-schema.js';
-import { prismaToJsonSchema } from '../lib/schema-transformations/prisma-json-schema.js';
-import { toScalarJsonSchema } from '../lib/schema-transformations/prisma-scalar-json-schema.js';
-import { smartFields } from '../lib/smart-fields.js';
-import { normalizeKey } from '../lib/utils.js';
-import { redis } from '../db/redis.js';
 
 export const getMockAPIs = async (c: Context) => {
   const user = c.get('user');

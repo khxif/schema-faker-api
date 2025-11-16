@@ -1,5 +1,5 @@
+import type { usersTable } from '@/db/schema.ts';
 import type { InferInsertModel } from 'drizzle-orm';
-import type { usersTable } from '../db/schema.ts';
 import type { JwtPayload } from 'jsonwebtoken';
 
 export interface AuthJWTPayload extends JwtPayload {

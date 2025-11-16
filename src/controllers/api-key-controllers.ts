@@ -1,9 +1,9 @@
+import { db } from '@/db/index.js';
+import { redis } from '@/db/redis.js';
+import { apiKeyTable, usersTable } from '@/db/schema.js';
+import { generateApiKey, hashApiKey } from '@/lib/api-key.js';
 import { and, eq } from 'drizzle-orm';
 import type { Context } from 'hono';
-import { db } from '../db/index.js';
-import { redis } from '../db/redis.js';
-import { apiKeyTable, usersTable } from '../db/schema.js';
-import { generateApiKey, hashApiKey } from '../lib/api-key.js';
 
 export const getApiKeys = async (c: Context) => {
   const user = c.get('user');
@@ -58,7 +58,7 @@ export const deleteApiKey = async (c: Context) => {
     .update(usersTable)
     .set({ endpointsLeft: user.endpointsLeft + 1 })
     .where(eq(usersTable.id, user.id));
-    
+
   await redis.del(`user:${user.id}:apiKeys`);
 
   return c.json({ message: 'API Key deleted successfully' });

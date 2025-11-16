@@ -1,12 +1,12 @@
+import { config } from '@/config/config.js';
+import { db } from '@/db/index.js';
+import { redis } from '@/db/redis.js';
+import { usersTable } from '@/db/schema.js';
+import { supabase } from '@/supabase/client.js';
+import type { NewUser } from '@/types/types.js';
 import { eq } from 'drizzle-orm';
 import { type Context } from 'hono';
 import jwt from 'jsonwebtoken';
-import { config } from '../config/config.js';
-import { db } from '../db/index.js';
-import { redis } from '../db/redis.js';
-import { usersTable } from '../db/schema.js';
-import { supabase } from '../supabase/client.js';
-import type { NewUser } from '../types/types.js';
 
 export async function googleLogin(c: Context) {
   const header = c.req.header('Authorization');

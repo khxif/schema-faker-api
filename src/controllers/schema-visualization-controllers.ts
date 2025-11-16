@@ -1,7 +1,7 @@
+import { generateEdgesForMongooseSchema } from '@/lib/generate-edges/mongoose.js';
+import { generateNodesForMongooseSchema } from '@/lib/generate-nodes/mongoose.js';
+import { generateMongooseJsonSchema } from '@/lib/schema-transformations/mongoose-json-schema.js';
 import type { Context } from 'hono';
-import { generateMongooseJsonSchema } from '../lib/schema-transformations/mongoose-json-schema.js';
-import { generateNodesForMongooseSchema } from '../lib/generate-nodes/mongoose.js';
-import { generateEdgesForMongooseSchema } from '../lib/generate-edges/mongoose.js';
 
 export async function visualizeMongooseSchema(c: Context) {
   try {

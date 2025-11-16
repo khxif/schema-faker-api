@@ -1,5 +1,5 @@
+import { visualizeMongooseSchema } from '@/controllers/schema-visualization-controllers.js';
 import { Hono } from 'hono';
-import { visualizeMongooseSchema } from '../controllers/schema-visualization-controllers.js';
 
 export const schemaVisualizationRouter = new Hono();
 

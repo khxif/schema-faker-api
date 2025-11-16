@@ -5,17 +5,17 @@ import { cors } from 'hono/cors';
 import { logger } from 'hono/logger';
 import { JSONSchemaFaker as jsf } from 'json-schema-faker';
 
-import { config } from './config/config.js';
-import { errorHandler } from './lib/error-handler.js';
-import { rateLimit } from './lib/rate-limiter.js';
+import { config } from '@/config/config.js';
+import { errorHandler } from '@/lib/error-handler.js';
+import { rateLimit } from '@/lib/rate-limiter.js';
 
-import { adminAuthRouter } from './routes/admin-auth.js';
-import { adminRouter } from './routes/admin.js';
-import { apiKeyRouter } from './routes/api-key.js';
-import { authRouter } from './routes/auth.js';
-import { mockAPIRouter } from './routes/mock-api.js';
-import { mockDataRouter } from './routes/mock-data.js';
-import { schemaVisualizationRouter } from './routes/visualize-schema.js';
+import { adminAuthRouter } from '@/routes/admin-auth.js';
+import { adminRouter } from '@/routes/admin.js';
+import { apiKeyRouter } from '@/routes/api-key.js';
+import { authRouter } from '@/routes/auth.js';
+import { mockAPIRouter } from '@/routes/mock-api.js';
+import { mockDataRouter } from '@/routes/mock-data.js';
+import { schemaVisualizationRouter } from '@/routes/visualize-schema.js';
 
 jsf.extend('faker', () => faker);
 jsf.option({
