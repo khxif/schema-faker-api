@@ -1,10 +1,10 @@
 import { getSchema } from '@mrleebo/prisma-ast';
-import { execSync } from 'child_process';
-import fs from 'fs';
+// import { execSync } from 'child_process';
+// import fs from 'fs';
 import { type Context } from 'hono';
 import mongoose from 'mongoose';
 import path from 'path';
-import { v4 as uuidv4 } from 'uuid';
+// import { v4 as uuidv4 } from 'uuid';
 
 import { generateStructuredMongooseMockData } from '@/lib/generate-mockdata/mongoose.js';
 import { generateStructuredPrismaMockData } from '@/lib/generate-mockdata/prisma.js';
@@ -14,8 +14,8 @@ import { toScalarJsonSchema } from '@/lib/schema-transformations/prisma-scalar-j
 import { validateMongoUri } from '@/lib/utils.js';
 import { mongoUriSchema } from '@/zod-schemas/zod-schema.js';
 
-import PrismaClientPkg from '@prisma/client';
-const { PrismaClient } = PrismaClientPkg;
+// import PrismaClientPkg from '@prisma/client';
+// const { PrismaClient } = PrismaClientPkg;
 
 export async function generateMongooseMockData(c: Context) {
   if (c.req.method === 'OPTIONS') return c.text('');
@@ -81,65 +81,65 @@ export async function seedMongooseMockData(c: Context) {
   return c.json({ jsonSchema, mockData });
 }
 
-export async function seedPrismaMockData(c: Context) {
-  const tempId = uuidv4();
-  const tempDir = path.join(process.cwd(), 'prisma/temp');
-  if (!fs.existsSync(tempDir)) fs.mkdirSync(tempDir, { recursive: true });
+// export async function seedPrismaMockData(c: Context) {
+//   const tempId = uuidv4();
+//   const tempDir = path.join(process.cwd(), 'prisma/temp');
+//   if (!fs.existsSync(tempDir)) fs.mkdirSync(tempDir, { recursive: true });
 
-  const schemaPath = path.join(tempDir, `schema_${uuidv4()}.prisma`);
+//   const schemaPath = path.join(tempDir, `schema_${uuidv4()}.prisma`);
 
-  const { schema, db, dbUri } = await c.req.json();
-  if (!schema || !db || !dbUri) return c.json({ message: 'Missing Fields..' });
+//   const { schema, db, dbUri } = await c.req.json();
+//   if (!schema || !db || !dbUri) return c.json({ message: 'Missing Fields..' });
 
-  if (dbUri) process.env.DATABASE_URL = dbUri;
+//   if (dbUri) process.env.DATABASE_URL = dbUri;
 
-  const prismaSchema = `datasource db {
-  provider = "${db}"
-  url      = env("DATABASE_URL")
-}
+//   const prismaSchema = `datasource db {
+//   provider = "${db}"
+//   url      = env("DATABASE_URL")
+// }
 
-generator client {
-  provider = "prisma-client-js"
-}
+// generator client {
+//   provider = "prisma-client-js"
+// }
 
-${schema}
-`;
+// ${schema}
+// `;
 
-  fs.writeFileSync(schemaPath, prismaSchema);
+//   fs.writeFileSync(schemaPath, prismaSchema);
 
-  execSync(`npx prisma generate --schema=${schemaPath}`, { stdio: 'inherit' });
-  execSync(`npx prisma migrate reset --force --skip-seed --schema=${schemaPath}`, {
-    stdio: 'inherit',
-  });
+//   execSync(`npx prisma generate --schema=${schemaPath}`, { stdio: 'inherit' });
+//   execSync(`npx prisma migrate reset --force --skip-seed --schema=${schemaPath}`, {
+//     stdio: 'inherit',
+//   });
 
-  const astSchema = getSchema(schema);
-  const jsonSchema = prismaToJsonSchema(astSchema);
-  const scalarJsonSchema = toScalarJsonSchema(jsonSchema);
+//   const astSchema = getSchema(schema);
+//   const jsonSchema = prismaToJsonSchema(astSchema);
+//   const scalarJsonSchema = toScalarJsonSchema(jsonSchema);
 
-  const mockData = await generateStructuredPrismaMockData(jsonSchema, scalarJsonSchema);
+//   const mockData = await generateStructuredPrismaMockData(jsonSchema, scalarJsonSchema);
 
-  const prisma = new PrismaClient();
+//   const prisma = new PrismaClient();
 
-  for (const modelName of Object.keys(mockData)) {
-    const records = mockData[modelName];
-    if (records.length > 0) {
-      // @ts-ignore
-      await prisma[modelName].deleteMany({});
-      // @ts-ignore
-      await prisma[modelName].createMany({
-        data: records,
-        skipDuplicates: true,
-      });
-    }
-  }
+//   for (const modelName of Object.keys(mockData)) {
+//     const records = mockData[modelName];
+//     if (records.length > 0) {
+//       // @ts-ignore
+//       await prisma[modelName].deleteMany({});
+//       // @ts-ignore
+//       await prisma[modelName].createMany({
+//         data: records,
+//         skipDuplicates: true,
+//       });
+//     }
+//   }
 
-  await prisma.$disconnect();
-  fs.unlinkSync(schemaPath);
+//   await prisma.$disconnect();
+//   fs.unlinkSync(schemaPath);
 
-  return c.json({
-    astSchema,
-    jsonSchema,
-    scalarJsonSchema,
-    mockData,
-  });
-}
+//   return c.json({
+//     astSchema,
+//     jsonSchema,
+//     scalarJsonSchema,
+//     mockData,
+//   });
+// }
