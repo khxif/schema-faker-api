@@ -30,11 +30,18 @@ jsf.option({
 const app = new Hono().basePath('/api');
 
 app.use(logger());
-app.use('*', cors());
+app.use(
+  '*',
+  cors({
+    origin: '*',
+    allowHeaders: ['Content-Type', 'Authorization'],
+    allowMethods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  }),
+);
 app.use('*', rateLimit);
 
 app.options('*', c => {
-  return c.text('', 200);
+  return c.text('');
 });
 
 app.get('/', c => c.json({ message: 'Hello from ZchemaCraft!' }));
