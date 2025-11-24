@@ -33,7 +33,10 @@ app.use(logger());
 app.use(
   '*',
   cors({
-    origin: 'https://www.zchemacraft.com',
+    origin: '*',
+    credentials: true,
+    allowHeaders: ['Content-Type', 'Authorization'],
+    allowMethods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   }),
 );
 app.use('*', rateLimit);
