@@ -3,7 +3,8 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/index.ts",
-    "build": "prisma generate && tsc && tsc-alias",
+    "build": "prisma generate && tsc",
+    "postbuild": "tsc-alias",
     "start": "node dist/src/index.js",
     "test": "vitest --watch",
     "db:studio": "drizzle-kit studio",
