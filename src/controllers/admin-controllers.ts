@@ -1,6 +1,6 @@
-import { db } from '@/db/index.js';
-import { redis } from '@/db/redis.js';
-import { usersTable } from '@/db/schema.js';
+import { db } from '../db/index.js';
+import { redis } from '../db/redis.js';
+import { usersTable } from '../db/schema.js';
 import { eq } from 'drizzle-orm';
 import type { Context } from 'hono';
 

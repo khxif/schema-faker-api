@@ -1,4 +1,4 @@
-import { config } from '@/config/config.js';
+import { config } from '../config/config.js';
 import { createMiddleware } from 'hono/factory';
 import jwt, { type JwtPayload } from 'jsonwebtoken';
 

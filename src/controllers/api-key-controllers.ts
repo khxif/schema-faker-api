@@ -1,7 +1,7 @@
-import { db } from '@/db/index.js';
-import { redis } from '@/db/redis.js';
-import { apiKeyTable, usersTable } from '@/db/schema.js';
-import { generateApiKey, hashApiKey } from '@/lib/api-key.js';
+import { db } from '../db/index.js';
+import { redis } from '../db/redis.js';
+import { apiKeyTable, usersTable } from '../db/schema.js';
+import { generateApiKey, hashApiKey } from '../lib/api-key.js';
 import { and, eq } from 'drizzle-orm';
 import type { Context } from 'hono';
 

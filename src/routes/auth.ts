@@ -1,6 +1,6 @@
-import { getAuthMe, googleLogin } from '@/controllers/auth-controllers.js';
-import { TryCatch } from '@/lib/try-catch.js';
-import { verifyToken } from '@/middlewares/verify-token.js';
+import { getAuthMe, googleLogin } from '../controllers/auth-controllers.js';
+import { TryCatch } from '../lib/try-catch.js';
+import { verifyToken } from '../middlewares/verify-token.js';
 import { Hono } from 'hono';
 
 export const authRouter = new Hono();

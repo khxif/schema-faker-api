@@ -1,7 +1,7 @@
-import { config } from '@/config/config.js';
-import { db } from '@/db/index.js';
-import { redis } from '@/db/redis.js';
-import { usersTable } from '@/db/schema.js';
+import { config } from '../config/config.js';
+import { db } from '../db/index.js';
+import { redis } from '../db/redis.js';
+import { usersTable } from '../db/schema.js';
 import bcrypt from 'bcrypt';
 import { and, eq } from 'drizzle-orm';
 import type { Context } from 'hono';

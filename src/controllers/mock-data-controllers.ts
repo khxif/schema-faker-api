@@ -6,13 +6,13 @@ import mongoose from 'mongoose';
 import path from 'path';
 import { v4 as uuidv4 } from 'uuid';
 
-import { generateStructuredMongooseMockData } from '@/lib/generate-mockdata/mongoose.js';
-import { generateStructuredPrismaMockData } from '@/lib/generate-mockdata/prisma.js';
-import { generateMongooseJsonSchema } from '@/lib/schema-transformations/mongoose-json-schema.js';
-import { prismaToJsonSchema } from '@/lib/schema-transformations/prisma-json-schema.js';
-import { toScalarJsonSchema } from '@/lib/schema-transformations/prisma-scalar-json-schema.js';
-import { validateMongoUri } from '@/lib/utils.js';
-import { mongoUriSchema } from '@/zod-schemas/zod-schema.js';
+import { generateStructuredMongooseMockData } from '../lib/generate-mockdata/mongoose.js';
+import { generateStructuredPrismaMockData } from '../lib/generate-mockdata/prisma.js';
+import { generateMongooseJsonSchema } from '../lib/schema-transformations/mongoose-json-schema.js';
+import { prismaToJsonSchema } from '../lib/schema-transformations/prisma-json-schema.js';
+import { toScalarJsonSchema } from '../lib/schema-transformations/prisma-scalar-json-schema.js';
+import { validateMongoUri } from '../lib/utils.js';
+import { mongoUriSchema } from '../zod-schemas/zod-schema.js';
 
 import PrismaClientPkg from '@prisma/client';
 const { PrismaClient } = PrismaClientPkg;

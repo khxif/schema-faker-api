@@ -1,5 +1,5 @@
-import { db } from '@/db/index.js';
-import { usersTable } from '@/db/schema.js';
+import { db } from '../db/index.js';
+import { usersTable } from '../db/schema.js';
 import { and, eq } from 'drizzle-orm';
 import { createMiddleware } from 'hono/factory';
 

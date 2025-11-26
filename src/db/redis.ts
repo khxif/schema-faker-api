@@ -1,4 +1,4 @@
-import { config } from '@/config/config.js';
+import { config } from '../config/config.js';
 import { Redis } from '@upstash/redis';
 
 export const redis = new Redis({
